@@ -1,970 +1,161 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Convite - Jantar de Final de Ano 2026</title>
-  
-  <!-- Fontes Elegantes do Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg-body: #091122;
-      --bg-card: #101c36;
-      --bg-card-inner: #0c162b;
-      --gold-primary: #d4af37;
-      --gold-light: #f1d570;
-      --gold-dark: #a68221;
-      --gold-border: rgba(212, 175, 55, 0.25);
-      --gold-glow: rgba(212, 175, 55, 0.12);
-      --text-white: #f4f6f9;
-      --text-muted: #9aa7bd;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background-color: var(--bg-body);
-      background-image: 
-        radial-gradient(circle at 50% 0%, #16284c 0%, transparent 60%),
-        radial-gradient(circle at 85% 40%, rgba(212, 175, 55, 0.04) 0%, transparent 40%);
-      color: var(--text-white);
-      font-family: 'Montserrat', sans-serif;
-      line-height: 1.6;
-      padding: 24px 16px 48px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    /* Estilo Base dos Cards */
-    .card {
-      background: linear-gradient(145deg, #12203d 0%, #0d172c 100%);
-      border: 1px solid var(--gold-border);
-      border-radius: 16px;
-      padding: 36px 28px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
-      position: relative;
-    }
-
-    /* Detalhe de Cantoneira Dourada no Card Principal */
-    .corner-frame {
-      position: relative;
-    }
-
-    .corner {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-color: var(--gold-primary);
-      border-style: solid;
-      opacity: 0.7;
-      pointer-events: none;
-    }
-
-    .corner-tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; }
-    .corner-tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; }
-    .corner-bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; }
-    .corner-br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; }
-
-    /* Tipografia e Divisores */
-    .subtitle-top {
-      font-size: 0.72rem;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: var(--gold-primary);
-      font-weight: 600;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-
-    .main-title {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(1.8rem, 5vw, 2.75rem);
-      font-weight: 700;
-      text-align: center;
-      line-height: 1.2;
-      background: linear-gradient(to right, var(--gold-dark), var(--gold-light), var(--gold-primary));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(1.35rem, 3.5vw, 1.85rem);
-      font-weight: 600;
-      text-align: center;
-      color: var(--text-white);
-      letter-spacing: 1px;
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin: 14px auto 22px;
-      max-width: 220px;
-    }
-
-    .divider::before,
-    .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
-    }
-
-    .divider span {
-      color: var(--gold-primary);
-      font-size: 0.9rem;
-    }
-
-    /* Hero Card */
-    .hero-quote {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 1.2rem;
-      color: #d6deeb;
-      text-align: center;
-      max-width: 560px;
-      margin: 0 auto 28px;
-    }
-
-    .countdown-label {
-      font-size: 0.68rem;
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .countdown-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      max-width: 440px;
-      margin: 0 auto;
-    }
-
-    .time-box {
-      background-color: var(--bg-card-inner);
-      border: 1px solid var(--gold-border);
-      border-radius: 10px;
-      padding: 14px 8px;
-      text-align: center;
-      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.4);
-    }
-
-    .time-value {
-      display: block;
-      font-family: 'Cinzel', serif;
-      font-size: 1.65rem;
-      font-weight: 700;
-      color: var(--gold-light);
-      line-height: 1.1;
-    }
-
-    .time-unit {
-      display: block;
-      font-size: 0.62rem;
-      letter-spacing: 1.5px;
-      color: var(--text-muted);
-      margin-top: 4px;
-      text-transform: uppercase;
-    }
-
-    /* Grid de Informações (Quando e Onde) */
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-    }
-
-    .info-card {
-      padding: 26px 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .info-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .icon-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      background: rgba(212, 175, 55, 0.1);
-      border: 1px solid var(--gold-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--gold-primary);
-      flex-shrink: 0;
-    }
-
-    .info-header-text small {
-      display: block;
-      font-size: 0.65rem;
-      letter-spacing: 2px;
-      color: var(--gold-primary);
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .info-header-text h3 {
-      font-family: 'Cinzel', serif;
-      font-size: 1.05rem;
-      color: var(--text-white);
-      font-weight: 600;
-    }
-
-    .info-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      font-size: 0.88rem;
-      color: #d0d8e8;
-    }
-
-    .info-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .info-list svg {
-      width: 16px;
-      height: 16px;
-      color: var(--gold-primary);
-      flex-shrink: 0;
-      margin-top: 3px;
-    }
-
-    .location-name {
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--text-white);
-      margin-bottom: 6px;
-    }
-
-    .location-address {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .parking-note {
-      font-size: 0.78rem;
-      color: var(--gold-primary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 18px;
-    }
-
-    .btn-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .btn-outline {
-      background: var(--bg-card-inner);
-      border: 1px solid var(--gold-border);
-      color: var(--text-white);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-      transition: all 0.25s ease;
-    }
-
-    .btn-outline:hover {
-      border-color: var(--gold-primary);
-      background: rgba(212, 175, 55, 0.12);
-      color: var(--gold-light);
-    }
-
-    /* Timeline - Programação */
-    .timeline {
-      position: relative;
-      padding-left: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-top: 10px;
-    }
-
-    .timeline::before {
-      content: "";
-      position: absolute;
-      left: 7px;
-      top: 18px;
-      bottom: 18px;
-      width: 2px;
-      background: linear-gradient(to bottom, var(--gold-primary), rgba(212, 175, 55, 0.2));
-    }
-
-    .timeline-item {
-      position: relative;
-      background: var(--bg-card-inner);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .timeline-item:hover {
-      border-color: var(--gold-border);
-      transform: translateX(4px);
-    }
-
-    .timeline-dot {
-      position: absolute;
-      left: -25px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--gold-primary);
-      box-shadow: 0 0 8px var(--gold-primary);
-    }
-
-    .timeline-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .timeline-time {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--gold-primary);
-    }
-
-    .timeline-title {
-      font-family: 'Cinzel', serif;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-white);
-      letter-spacing: 0.5px;
-    }
-
-    .timeline-number {
-      font-size: 0.75rem;
-      color: rgba(255, 255, 255, 0.2);
-      font-weight: 600;
-    }
-
-    /* Grid de Atrações */
-    .attractions-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-top: 10px;
-    }
-
-    .attraction-card {
-      background: var(--bg-card-inner);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      overflow: hidden;
-      transition: border-color 0.25s ease, transform 0.25s ease;
-    }
-
-    .attraction-card:hover {
-      border-color: var(--gold-border);
-      transform: translateY(-3px);
-    }
-
-    .attraction-visual {
-      height: 115px;
-      background: radial-gradient(circle at center, rgba(212, 175, 55, 0.16) 0%, #091122 75%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .attraction-visual svg {
-      width: 44px;
-      height: 44px;
-      stroke: var(--gold-light);
-      filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.4));
-    }
-
-    .attraction-body {
-      padding: 16px 18px;
-    }
-
-    .attraction-tag {
-      display: block;
-      font-size: 0.62rem;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--gold-primary);
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .attraction-name {
-      font-family: 'Cinzel', serif;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--text-white);
-      line-height: 1.3;
-    }
-
-    /* Card RSVP */
-    .rsvp-card {
-      text-align: center;
-    }
-
-    .rsvp-icon {
-      width: 48px;
-      height: 48px;
-      margin: 0 auto 14px;
-      border-radius: 12px;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid var(--gold-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--gold-primary);
-    }
-
-    .rsvp-desc {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      max-width: 520px;
-      margin: 14px auto 26px;
-    }
-
-    .btn-gold {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-primary) 50%, var(--gold-dark) 100%);
-      color: #091122;
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 15px 32px;
-      border-radius: 10px;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.25);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .btn-gold:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 25px rgba(212, 175, 55, 0.4);
-    }
-
-    .rsvp-deadline {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 14px;
-    }
-
-    /* Rodapé */
-    .footer {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      text-align: left;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .crest-placeholder {
-      width: 34px;
-      height: 38px;
-      border: 1px solid var(--gold-primary);
-      border-radius: 4px 4px 18px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--gold-primary);
-      background: rgba(212, 175, 55, 0.08);
-      font-family: 'Cinzel', serif;
-      font-weight: 700;
-      font-size: 0.75rem;
-    }
-
-    .footer strong {
-      display: block;
-      color: var(--gold-primary);
-      font-size: 0.72rem;
-      letter-spacing: 1px;
-    }
-
-    /* Notificação Toast (Copiar Endereço) */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: var(--gold-primary);
-      color: #091122;
-      font-weight: 600;
-      font-size: 0.85rem;
-      padding: 12px 24px;
-      border-radius: 30px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      opacity: 0;
-      transition: all 0.3s ease;
-      z-index: 999;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
-    /* Responsividade Mobile */
-    @media (max-width: 640px) {
-      .card { padding: 28px 20px; }
-      .info-grid, .attractions-grid { grid-template-columns: 1fr; }
-      .countdown-grid { gap: 8px; }
-      .time-value { font-size: 1.35rem; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Sites Estáticos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #121214;
+            color: #e1e1e6;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            max-width: 1000px;
+            margin: 0 auto 40px auto;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        #busca {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #323238;
+            background-color: #202024;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #busca:focus {
+            border-color: #8257e5;
+        }
+
+        /* Grid responsivo para os cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: #202024;
+            border: 1px solid #323238;
+            border-radius: 12px;
+            padding: 24px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #8257e5;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: #a8a8b3;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .card span {
+            font-size: 0.85rem;
+            color: #8257e5;
+            font-weight: 600;
+        }
+
+        .vazio {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #a8a8b3;
+            padding: 40px;
+        }
+    </style>
 </head>
 <body>
 
-  <main class="container">
+    <header>
+        <h1>Projetos & Sites Estáticos</h1>
+        <input type="text" id="busca" placeholder="Filtrar projetos..." autocomplete="off">
+    </header>
 
-    <!-- 1. SEÇÃO PRINCIPAL (HERO + CONTAGEM REGRESSIVA) -->
-    <section class="card corner-frame">
-      <div class="corner corner-tl"></div>
-      <div class="corner corner-tr"></div>
-      <div class="corner corner-bl"></div>
-      <div class="corner corner-br"></div>
+    <main class="grid" id="lista-sites"></main>
 
-      <p class="subtitle-top">Você é nosso convidado de honra</p>
-      <h1 class="main-title">JANTAR DE FINAL DE<br>ANO 2026</h1>
-      
-      <div class="divider"><span>✦</span></div>
+    <!-- Carrega a lista de sites primeiro -->
+    <script src="./sites.js"></script>
+    <script>
+        const container = document.getElementById('lista-sites');
+        const inputBusca = document.getElementById('busca');
 
-      <p class="hero-quote">
-        "Uma noite especial para brindarmos às conquistas deste ano, celebrarmos nossa união e darmos boas-vindas a um novo ciclo repleto de realizações."
-      </p>
+        function renderizarSites(lista) {
+            container.innerHTML = '';
 
-      <p class="countdown-label">Contagem regressiva para o brinde</p>
-      <div class="countdown-grid" id="countdown">
-        <div class="time-box">
-          <span class="time-value" id="days">00</span>
-          <span class="time-unit">Dias</span>
-        </div>
-        <div class="time-box">
-          <span class="time-value" id="hours">00</span>
-          <span class="time-unit">Horas</span>
-        </div>
-        <div class="time-box">
-          <span class="time-value" id="minutes">00</span>
-          <span class="time-unit">Min</span>
-        </div>
-        <div class="time-box">
-          <span class="time-value" id="seconds">00</span>
-          <span class="time-unit">Seg</span>
-        </div>
-      </div>
-    </section>
+            if (lista.length === 0) {
+                container.innerHTML = '<p class="vazio">Nenhum projeto encontrado.</p>';
+                return;
+            }
 
-    <!-- 2. SEÇÃO DATA, HORÁRIO E LOCAL -->
-    <section class="info-grid">
-      <!-- Card Quando -->
-      <div class="card info-card">
-        <div>
-          <div class="info-header">
-            <div class="icon-badge">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-            </div>
-            <div class="info-header-text">
-              <small>Quando</small>
-              <h3>DATA & HORÁRIO</h3>
-            </div>
-          </div>
+            lista.forEach(site => {
+                // Usar a tag <a> permite abrir em nova aba com botão do meio ou Ctrl+Clique
+                const card = document.createElement('a');
+                card.className = 'card';
+                card.href = site.path;
 
-          <ul class="info-list">
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-              </svg>
-              <span><strong>Quarta-feira, 9 de dezembro de 2026</strong></span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Início às 19h00 • Encerramento às 22h30</span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.23z"></path>
-              </svg>
-              <span>Traje: Esporte Fino / Passeio Completo</span>
-            </li>
-          </ul>
-        </div>
-      </div>
+                card.innerHTML = `
+                    <div>
+                        <h2>${site.name}</h2>
+                        <p>${site.desc || 'Sem descrição.'}</p>
+                    </div>
+                    <span>Acessar projeto →</span>
+                `;
 
-      <!-- Card Onde -->
-      <div class="card info-card">
-        <div>
-          <div class="info-header">
-            <div class="icon-badge">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-            </div>
-            <div class="info-header-text">
-              <small>Onde</small>
-              <h3>LOCAL DA CELEBRAÇÃO</h3>
-            </div>
-          </div>
+                container.appendChild(card);
+            });
+        }
 
-          <p class="location-name">Recanto PE - BPEB</p>
-          <p class="location-address" id="addressText">
-            Batalhão de Polícia do Exército de Brasília, Av. Duque de Caxias, s/nº, Setor Militar Urbano, Brasília - DF, CEP 70630-100.
-          </p>
-          <p class="parking-note">
-            <span>🅿️</span> Estacionamento disponível no local
-          </p>
-        </div>
+        // Filtro em tempo real
+        inputBusca.addEventListener('input', (e) => {
+            const termo = e.target.value.toLowerCase();
+            const filtrados = sites.filter(site => 
+                site.name.toLowerCase().includes(termo) || 
+                (site.desc && site.desc.toLowerCase().includes(termo))
+            );
+            renderizarSites(filtrados);
+        });
 
-        <div class="btn-group">
-          <a href="https://www.google.com/maps/search/?api=1&query=Batalhao+de+Policia+do+Exercito+de+Brasilia+SMU" target="_blank" rel="noopener" class="btn-outline">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
-            </svg>
-            Abrir no Maps
-          </a>
-          <button type="button" class="btn-outline" onclick="copyAddress()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            Copiar Endereço
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. SEÇÃO PROGRAMAÇÃO E ATRAÇÕES (TIMELINE) -->
-    <section class="card">
-      <p class="subtitle-top">Roteiro da Noite</p>
-      <h2 class="section-title">PROGRAMAÇÃO E ATRAÇÕES</h2>
-      <div class="divider"><span>✦</span></div>
-
-      <div class="timeline">
-        <div class="timeline-item">
-          <span class="timeline-dot"></span>
-          <div class="timeline-left">
-            <div class="icon-badge">🥂</div>
-            <div>
-              <span class="timeline-time">19h00</span>
-              <h3 class="timeline-title">RECEPÇÃO</h3>
-            </div>
-          </div>
-          <span class="timeline-number">01</span>
-        </div>
-
-        <div class="timeline-item">
-          <span class="timeline-dot"></span>
-          <div class="timeline-left">
-            <div class="icon-badge">🎖️</div>
-            <div>
-              <span class="timeline-time">19h45</span>
-              <h3 class="timeline-title">HOMENAGEM AOS TRANSFERIDOS</h3>
-            </div>
-          </div>
-          <span class="timeline-number">02</span>
-        </div>
-
-        <div class="timeline-item">
-          <span class="timeline-dot"></span>
-          <div class="timeline-left">
-            <div class="icon-badge">🎅</div>
-            <div>
-              <span class="timeline-time">20h15</span>
-              <h3 class="timeline-title">CHEGADA DO PAPAI NOEL</h3>
-            </div>
-          </div>
-          <span class="timeline-number">03</span>
-        </div>
-
-        <div class="timeline-item">
-          <span class="timeline-dot"></span>
-          <div class="timeline-left">
-            <div class="icon-badge">🍽️</div>
-            <div>
-              <span class="timeline-time">20h45</span>
-              <h3 class="timeline-title">JANTAR</h3>
-            </div>
-          </div>
-          <span class="timeline-number">04</span>
-        </div>
-
-        <div class="timeline-item">
-          <span class="timeline-dot"></span>
-          <div class="timeline-left">
-            <div class="icon-badge">🎁</div>
-            <div>
-              <span class="timeline-time">21h30</span>
-              <h3 class="timeline-title">BINGO</h3>
-            </div>
-          </div>
-          <span class="timeline-number">05</span>
-        </div>
-
-        <div class="timeline-item">
-          <span class="timeline-dot"></span>
-          <div class="timeline-left">
-            <div class="icon-badge">🌙</div>
-            <div>
-              <span class="timeline-time">22h30</span>
-              <h3 class="timeline-title">ENCERRAMENTO</h3>
-            </div>
-          </div>
-          <span class="timeline-number">06</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. SEÇÃO DESTAQUES DA CELEBRAÇÃO (CARDS) -->
-    <section class="card">
-      <p class="subtitle-top">Destaques da Celebração</p>
-      <h2 class="section-title">ATRAÇÕES</h2>
-      <div class="divider"><span>✦</span></div>
-
-      <div class="attractions-grid">
-        <!-- Card 1 -->
-        <div class="attraction-card">
-          <div class="attraction-visual">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">
-              <circle cx="5.5" cy="17.5" r="2.5"></circle>
-              <circle cx="18.5" cy="17.5" r="2.5"></circle>
-              <path d="M15 6h4l3 5v6.5h-2"></path>
-              <path d="M2 17.5h14V9a3 3 0 0 0-3-3H6l-2 5h10"></path>
-            </svg>
-          </div>
-          <div class="attraction-body">
-            <span class="attraction-tag">Momento Especial</span>
-            <h3 class="attraction-name">CHEGADA DO PAPAI NOEL COM OS BATEDORES DA PE</h3>
-          </div>
-        </div>
-
-        <!-- Card 2 -->
-        <div class="attraction-card">
-          <div class="attraction-visual">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">
-              <polyline points="20 12 20 22 4 22 4 12"></polyline>
-              <rect x="2" y="7" width="20" height="5"></rect>
-              <line x1="12" y1="22" x2="12" y2="7"></line>
-              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
-              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
-            </svg>
-          </div>
-          <div class="attraction-body">
-            <span class="attraction-tag">Diversão & Prêmios</span>
-            <h3 class="attraction-name">BINGO COM BRINDES</h3>
-          </div>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="attraction-card">
-          <div class="attraction-visual">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">
-              <rect x="3" y="13" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="13" width="7" height="7" rx="1"></rect>
-              <rect x="8.5" y="4" width="7" height="7" rx="1"></rect>
-            </svg>
-          </div>
-          <div class="attraction-body">
-            <span class="attraction-tag">Espaço Kids</span>
-            <h3 class="attraction-name">BRINQUEDOTECA</h3>
-          </div>
-        </div>
-
-        <!-- Card 4 -->
-        <div class="attraction-card">
-          <div class="attraction-visual">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">
-              <path d="M8 22h8"></path>
-              <path d="M12 15v7"></path>
-              <path d="M19 3H5l7 12 7-12z"></path>
-            </svg>
-          </div>
-          <div class="attraction-body">
-            <span class="attraction-tag">Coquetelaria</span>
-            <h3 class="attraction-name">ILHA DE DRINKS</h3>
-          </div>
-        </div>
-
-        <!-- Card 5 -->
-        <div class="attraction-card">
-          <div class="attraction-visual">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">
-              <path d="M8 22h8"></path>
-              <path d="M7 10h10"></path>
-              <path d="M12 15v7"></path>
-              <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>
-            </svg>
-          </div>
-          <div class="attraction-body">
-            <span class="attraction-tag">Traga sua bebida</span>
-            <h3 class="attraction-name">ROLHA LIVRE</h3>
-          </div>
-        </div>
-
-        <!-- Card 6 -->
-        <div class="attraction-card">
-          <div class="attraction-visual">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-              <circle cx="12" cy="13" r="4"></circle>
-            </svg>
-          </div>
-          <div class="attraction-body">
-            <span class="attraction-tag">Memórias da Noite</span>
-            <h3 class="attraction-name">FOTÓGRAFO REGISTRANDO O EVENTO</h3>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. SEÇÃO CONFIRMAÇÃO DE PRESENÇA (RSVP) -->
-    <section class="card rsvp-card">
-      <div class="rsvp-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-          <polyline points="22,6 12,13 2,6"></polyline>
-        </svg>
-      </div>
-
-      <p class="subtitle-top">Confirmação de Presença (RSVP)</p>
-      <h2 class="section-title">SUA PRESENÇA TORNARÁ NOSSA<br>NOITE INESQUECÍVEL</h2>
-      
-      <p class="rsvp-desc">
-        Para garantirmos a melhor organização e acolhimento, pedimos a gentileza de confirmar sua presença e informar eventuais acompanhantes diretamente em nosso formulário oficial.
-      </p>
-
-      <!-- Substitua o href="#" pelo link real do seu Google Forms -->
-      <a href="https://forms.google.com" target="_blank" rel="noopener" class="btn-gold">
-        Confirme sua Presença no Formulário
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-          <polyline points="15 3 21 3 21 9"></polyline>
-          <line x1="10" y1="14" x2="21" y2="3"></line>
-        </svg>
-      </a>
-
-      <p class="rsvp-deadline">Por favor, preencha o formulário até o dia 07 de Dezembro</p>
-    </section>
-
-    <!-- RODAPÉ -->
-    <footer class="footer">
-      <div class="crest-placeholder">PE</div>
-      <div>
-        <span>Esperamos por você para celebrarmos juntos!</span>
-        <strong>UMA VEZ PE, SEMPRE PE!</strong>
-      </div>
-    </footer>
-
-  </main>
-
-  <!-- Aviso de endereço copiado -->
-  <div class="toast" id="toast">Endereço copiado para a área de transferência!</div>
-
-  <script>
-    // 1. CONTAGEM REGRESSIVA (Alvo: 9 de Dezembro de 2026 às 19:00)
-    const targetDate = new Date("2026-12-09T19:00:00-03:00").getTime();
-
-    function updateCountdown() {
-      const now = new Date().getTime();
-      const distance = targetDate - now;
-
-      if (distance < 0) {
-        document.getElementById("countdown").innerHTML = 
-          "<p style='grid-column: span 4; color: #f1d570; font-family: Cinzel, serif;'>A celebração já começou!</p>";
-        return;
-      }
-
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-      document.getElementById("days").textContent = String(days).padStart(2, "0");
-      document.getElementById("hours").textContent = String(hours).padStart(2, "0");
-      document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
-      document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
-    }
-
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-
-    // 2. COPIAR ENDEREÇO
-    function copyAddress() {
-      const address = document.getElementById("addressText").innerText.trim();
-      navigator.clipboard.writeText(address).then(() => {
-        const toast = document.getElementById("toast");
-        toast.classList.add("show");
-        setTimeout(() => {
-          toast.classList.remove("show");
-        }, 3000);
-      });
-    }
-  </script>
+        // Inicializa a tela
+        renderizarSites(sites);
+    </script>
 </body>
 </html>
-
