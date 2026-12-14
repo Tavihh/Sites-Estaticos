@@ -5,9 +5,9 @@ const sites = [
         path: "./src/site-convite.html"
     },
     {
-        name: "Calculadora",
-        desc: "Calculadora simples em JavaScript puro.",
-        path: "./src/calculadora/index.html"
+        name: "Ortobom",
+        desc: "Site para Ver os colchões da loja.",
+        path: "./src/ortobom.html"
     },
     {
         name: "Portfólio Antigo",
