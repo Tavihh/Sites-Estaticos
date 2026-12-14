@@ -1,10 +1,9 @@
-html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogo & Tabela de Consulta | Gestão da Loja</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Catálogo da Loja | Consulta Rápida</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,183 +26,116 @@ html
       }
     }
   </script>
+  <style>
+    /* Esconde barra de rolagem horizontal nos filtros mantendo o scroll suave no toque */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden">
 
-  <!-- Toast Notification (Substitui alert/confirm) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
-    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
-      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-      <span id="toastMsg">Ação realizada com sucesso!</span>
+  <!-- Notificação Toast (Substitui alert/confirm) -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-200 opacity-0 w-[90%] max-w-xs">
+    <div class="bg-navy-900 text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center justify-center gap-2 text-xs font-semibold text-center">
+      <span id="toastIcon" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastMsg">Salvo!</span>
     </div>
   </div>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-md border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <!-- Brand -->
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 flex items-center justify-center font-extrabold text-lg shadow-sm">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-              </svg>
-            </div>
-            <div>
-              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Painel Rápido da Loja</h1>
-              <p class="text-xs text-slate-400">Catálogo Fachada &amp; Interior • Tamanhos • Bases Box</p>
-            </div>
+  <!-- Cabeçalho Compacto e 100% Responsivo (320px+) -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-sm border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-2.5 pb-2">
+      <!-- Linha Superior: Título enxuto + Botão + Novo -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-amber-500 text-navy-950 flex items-center justify-center font-extrabold shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
           </div>
-
-          <!-- Mobile Add Button -->
-          <button onclick="openProductModal()" class="md:hidden px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs shadow transition flex items-center gap-1.5">
-            <span>+ Produto</span>
-          </button>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Catálogo da Loja</h1>
+            <p class="text-[11px] text-slate-400 truncate">Toque no card para editar</p>
+          </div>
         </div>
 
-        <!-- Action Buttons (Backup, Import, Reset, Add) -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Baixar arquivo de backup JSON">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Exportar Backup
-          </button>
-
-          <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Carregar arquivo JSON salvo">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-            Importar JSON
-            <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importJSON(event)">
-          </label>
-
-          <button onclick="openResetConfirm()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-200 text-xs font-semibold border border-slate-700 hover:border-rose-800 transition" title="Voltar aos itens originais da loja">
-            Restaurar Padrão
-          </button>
-
-          <button onclick="openProductModal()" class="hidden md:flex px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold text-xs shadow-md transition items-center gap-1.5">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            Adicionar Produto
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="bg-navy-950/60 border-t border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto gap-1 py-2">
-        <button onclick="switchTab('catalogo')" id="tab-catalogo" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-500 text-navy-950">
-          1. Catálogo (Fachada &amp; Interior)
-        </button>
-        <button onclick="switchTab('tamanhos')" id="tab-tamanhos" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-800">
-          2. Tabela de Tamanhos Padrão
-        </button>
-        <button onclick="switchTab('bases')" id="tab-bases" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-800">
-          3. Valores de Bases &amp; Calculadora Conjunto
+        <button onclick="openProductModal()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-95 text-navy-950 font-extrabold text-xs shadow-sm transition shrink-0 flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Adicionar</span>
         </button>
       </div>
+
+      <!-- Abas Segmentadas Compactas -->
+      <nav class="grid grid-cols-3 gap-1 bg-navy-950/70 p-1 rounded-xl mt-2.5 border border-slate-800/80">
+        <button onclick="switchTab('catalogo')" id="tab-catalogo" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-center transition bg-amber-500 text-navy-950 truncate">
+          Produtos
+        </button>
+        <button onclick="switchTab('tamanhos')" id="tab-tamanhos" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-center transition text-slate-300 hover:text-white truncate">
+          Tamanhos
+        </button>
+        <button onclick="switchTab('bases')" id="tab-bases" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-center transition text-slate-300 hover:text-white truncate">
+          Bases &amp; Soma
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4">
 
     <!-- ===================================================================== -->
-    <!-- ABA 1: CATÁLOGO DA LOJA (FACHADA & INTERIOR)                          -->
+    <!-- ABA 1: CATÁLOGO SIMPLIFICADO (CARDS CLICÁVEIS)                        -->
     <!-- ===================================================================== -->
-    <section id="view-catalogo" class="space-y-6">
+    <section id="view-catalogo" class="space-y-3">
       
-      <!-- Summary Counters -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-bold uppercase text-slate-400">Total Cadastrado</span>
-          <p id="statTotal" class="text-2xl font-extrabold text-navy-900 mt-1">12</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-bold uppercase text-amber-600">Fachada da Loja</span>
-          <p id="statFachada" class="text-2xl font-extrabold text-navy-900 mt-1">10</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-bold uppercase text-indigo-600">Interior da Loja</span>
-          <p id="statInterior" class="text-2xl font-extrabold text-navy-900 mt-1">2</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-bold uppercase text-emerald-600">Mola Ensacada</span>
-          <p id="statMola" class="text-2xl font-extrabold text-navy-900 mt-1">2</p>
-        </div>
-      </div>
-
-      <!-- Filters Bar -->
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <!-- Search -->
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Buscar Produto, Tamanho ou Obs</label>
-            <div class="relative">
-              <input type="text" id="filterSearch" oninput="renderCatalog()" placeholder="Ex: StarBlack, Baby, Azul, D20, Queen..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- Location Filter -->
-          <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Localização na Loja</label>
-            <select id="filterLocation" onchange="renderCatalog()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="ALL">Todos os Locais</option>
-              <option value="Fachada">Fachada da Loja</option>
-              <option value="Interior">Interior da Loja</option>
-            </select>
-          </div>
-
-          <!-- Category Filter -->
-          <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Categoria</label>
-            <select id="filterCategory" onchange="renderCatalog()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="ALL">Todas as Categorias</option>
-              <option value="Colchão">Colchões</option>
-              <option value="Cama">Camas / Box</option>
-              <option value="Colchonete">Colchonetes</option>
-            </select>
-          </div>
-
-          <!-- Technology & Density Filter -->
-          <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tipo / Densidade (D)</label>
-            <select id="filterTechDensity" onchange="renderCatalog()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="ALL">Todos (Mola e Espuma)</option>
-              <option value="Mola Ensacada">Mola Ensacada</option>
-              <option value="Espuma">Somente Espuma</option>
-              <option value="D20">Densidade D20</option>
-              <option value="D23">Densidade D23</option>
-              <option value="D26">Densidade D26</option>
-              <option value="D28">Densidade D28</option>
-              <option value="D33">Densidade D33</option>
-              <option value="D45">Densidade D45</option>
-            </select>
-          </div>
+      <!-- Busca + Filtro Rápido -->
+      <div class="space-y-2">
+        <div class="relative">
+          <input type="text" id="filterSearch" oninput="renderCatalog()" placeholder="Buscar nome, tamanho ou D20..D45..." class="w-full pl-9 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-2xs">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <button id="clearSearchBtn" onclick="clearCatalogFilters()" class="hidden absolute right-2.5 top-2 text-xs text-slate-400 hover:text-slate-700 font-bold px-1">✕</button>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-          <span class="text-slate-600">Exibindo <strong id="catalogCount" class="text-navy-900">12</strong> itens</span>
-          <button onclick="clearCatalogFilters()" class="text-amber-700 hover:text-amber-900 font-bold">Limpar Filtros</button>
+        <!-- Pílulas de Filtro com Scroll Horizontal Suave (não quebra no iPhone) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="setQuickFilter('ALL')" data-filter="ALL" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-navy-900 text-white transition">
+            Todos (<span id="countAll">0</span>)
+          </button>
+          <button onclick="setQuickFilter('Fachada')" data-filter="Fachada" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+            Fachada
+          </button>
+          <button onclick="setQuickFilter('Interior')" data-filter="Interior" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+            Interior
+          </button>
+          <button onclick="setQuickFilter('Mola Ensacada')" data-filter="Mola Ensacada" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+            Mola Ensacada
+          </button>
+          <button onclick="setQuickFilter('Espuma')" data-filter="Espuma" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+            Espuma
+          </button>
+          <button onclick="setQuickFilter('Travesseiro')" data-filter="Travesseiro" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+            Travesseiros
+          </button>
         </div>
       </div>
 
-      <!-- Empty State -->
-      <div id="catalogEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
-        <p class="text-base font-bold text-slate-800">Nenhum produto encontrado com esses filtros.</p>
-        <p class="text-xs text-slate-500 mt-1">Tente limpar os filtros ou adicione um novo item clicando no botão "+ Adicionar Produto".</p>
-        <button onclick="clearCatalogFilters()" class="mt-4 px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">Mostrar Todos</button>
+      <!-- Estado Vazio -->
+      <div id="catalogEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center">
+        <p class="text-sm font-bold text-slate-800">Nenhum item encontrado.</p>
+        <button onclick="clearCatalogFilters()" class="mt-3 px-3.5 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-bold">Mostrar Todos</button>
       </div>
 
-      <!-- Products Grid -->
-      <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Grade Compacta de Cards Clicáveis -->
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
         <!-- Cards renderizados via JS -->
       </div>
     </section>
@@ -211,30 +143,28 @@ html
     <!-- ===================================================================== -->
     <!-- ABA 2: TABELA DE TAMANHOS PADRÃO                                      -->
     <!-- ===================================================================== -->
-    <section id="view-tamanhos" class="hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-extrabold text-navy-900">Tabela Oficial de Tamanhos de Colchões</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Consulta rápida de medidas (Comprimento x Largura). Você pode editar ou adicionar novos tamanhos.</p>
+    <section id="view-tamanhos" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-navy-900 truncate">Tamanhos Padrão</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">Comprimento x Largura (metros)</p>
           </div>
-          <button onclick="openSizeModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition self-start sm:self-auto">
-            + Adicionar Tamanho
+          <button onclick="openSizeModal()" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shrink-0">
+            + Tamanho
           </button>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-                <th class="py-3.5 px-5 font-bold">Nome do Tamanho</th>
-                <th class="py-3.5 px-5 font-bold">Comprimento (m)</th>
-                <th class="py-3.5 px-5 font-bold">Largura (m)</th>
-                <th class="py-3.5 px-5 font-bold">Medida Resumida</th>
-                <th class="py-3.5 px-5 font-bold text-right">Ações</th>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 px-3 sm:px-5 font-bold">Tamanho</th>
+                <th class="py-2.5 px-3 sm:px-5 font-bold">Medida</th>
+                <th class="py-2.5 px-3 sm:px-5 font-bold text-right">Ação</th>
               </tr>
             </thead>
-            <tbody id="sizesTableBody" class="divide-y divide-slate-200 text-sm">
+            <tbody id="sizesTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
               <!-- Populado via JS -->
             </tbody>
           </table>
@@ -245,32 +175,31 @@ html
     <!-- ===================================================================== -->
     <!-- ABA 3: VALORES DE BASES BOX & CALCULADORA DE CONJUNTO                 -->
     <!-- ===================================================================== -->
-    <section id="view-bases" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section id="view-bases" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         <!-- Tabela de Bases Box -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="text-xl font-extrabold text-navy-900">Tabela de Valores — Bases Box</h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Valores atualizados das bases sommier por tamanho.</p>
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-base sm:text-lg font-extrabold text-navy-900 truncate">Valores — Bases Box</h2>
+              <p class="text-[11px] sm:text-xs text-slate-500 truncate">Bases sommier por tamanho</p>
             </div>
-            <button onclick="openBaseModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition self-start sm:self-auto">
-              + Adicionar Base
+            <button onclick="openBaseModal()" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shrink-0">
+              + Base
             </button>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-                  <th class="py-3.5 px-5 font-bold">Tamanho da Base</th>
-                  <th class="py-3.5 px-5 font-bold">Dimensão</th>
-                  <th class="py-3.5 px-5 font-bold">Valor (R$)</th>
-                  <th class="py-3.5 px-5 font-bold text-right">Ações</th>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-3 sm:px-5 font-bold">Base</th>
+                  <th class="py-2.5 px-3 sm:px-5 font-bold">Valor</th>
+                  <th class="py-2.5 px-3 sm:px-5 font-bold text-right">Ação</th>
                 </tr>
               </thead>
-              <tbody id="basesTableBody" class="divide-y divide-slate-200 text-sm">
+              <tbody id="basesTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
                 <!-- Populado via JS -->
               </tbody>
             </table>
@@ -279,53 +208,53 @@ html
 
         <!-- Calculadora Rápida de Conjunto (Colchão + Base) -->
         <div class="lg:col-span-5">
-          <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-lg border border-slate-800 space-y-5 sticky top-28">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-lg bg-amber-500 text-navy-950 flex items-center justify-center font-extrabold">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <div class="bg-navy-900 text-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-800 space-y-4">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-500 text-navy-950 flex items-center justify-center font-extrabold shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
               </span>
-              <div>
-                <h3 class="text-lg font-extrabold leading-tight">Calculadora de Conjunto</h3>
-                <p class="text-xs text-slate-400">Some Colchão + Base Box na hora para o cliente</p>
+              <div class="min-w-0">
+                <h3 class="text-sm sm:text-base font-extrabold leading-tight truncate">Calculadora de Conjunto</h3>
+                <p class="text-[11px] text-slate-400 truncate">Some Colchão + Base Box na hora</p>
               </div>
             </div>
 
-            <div class="space-y-4">
+            <div class="space-y-3">
               <div>
-                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">1. Escolha o Colchão / Produto</label>
-                <select id="calcSelectMattress" onchange="updateComboTotal()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">1. Colchão / Produto</label>
+                <select id="calcSelectMattress" onchange="updateComboTotal()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                   <!-- Populado via JS -->
                 </select>
               </div>
 
               <div>
-                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">2. Escolha a Base Box</label>
-                <select id="calcSelectBase" onchange="updateComboTotal()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">2. Base Box</label>
+                <select id="calcSelectBase" onchange="updateComboTotal()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                   <!-- Populado via JS -->
                 </select>
               </div>
 
-              <div class="flex items-center gap-2 pt-1">
+              <label class="flex items-center gap-2 pt-0.5 cursor-pointer">
                 <input type="checkbox" id="calcUsePromo" checked onchange="updateComboTotal()" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 bg-slate-800 border-slate-600">
-                <label for="calcUsePromo" class="text-xs text-slate-300">Usar preço promocional / menor valor quando disponível</label>
-              </div>
+                <span class="text-[11px] text-slate-300">Usar menor preço / promoção quando houver</span>
+              </label>
             </div>
 
             <!-- Resultado da Soma -->
-            <div class="p-4 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+            <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700 space-y-1.5">
               <div class="flex justify-between text-xs text-slate-400">
-                <span>Colchão selecionado:</span>
+                <span>Colchão:</span>
                 <span id="comboMattressPrice" class="font-semibold text-slate-200">R$ 0,00</span>
               </div>
               <div class="flex justify-between text-xs text-slate-400">
-                <span>Base Box selecionada:</span>
+                <span>Base Box:</span>
                 <span id="comboBasePrice" class="font-semibold text-slate-200">R$ 0,00</span>
               </div>
-              <div class="pt-2 border-t border-slate-700 flex items-baseline justify-between">
-                <span class="text-xs font-bold uppercase text-amber-400">Total do Conjunto:</span>
-                <span id="comboTotalPrice" class="text-2xl sm:text-3xl font-extrabold text-white">R$ 0,00</span>
+              <div class="pt-2 border-t border-slate-700 flex items-baseline justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase text-amber-400">Total Conjunto:</span>
+                <span id="comboTotalPrice" class="text-xl sm:text-2xl font-extrabold text-white">R$ 0,00</span>
               </div>
             </div>
           </div>
@@ -336,56 +265,80 @@ html
 
   </main>
 
+  <!-- Rodapé Discreto para Backup e Restauração -->
+  <footer class="max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 border-t border-slate-200/80 mt-6">
+    <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-500">
+      <button onclick="exportJSON()" class="hover:text-navy-900 font-semibold underline underline-offset-2">Exportar Backup</button>
+      <span>•</span>
+      <label class="cursor-pointer hover:text-navy-900 font-semibold underline underline-offset-2">
+        Importar Backup
+        <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importJSON(event)">
+      </label>
+      <span>•</span>
+      <button onclick="openResetConfirm()" class="hover:text-rose-700 font-semibold underline underline-offset-2">Restaurar Padrão</button>
+    </div>
+  </footer>
+
   <!-- ===================================================================== -->
-  <!-- MODAL 1: ADICIONAR / EDITAR PRODUTO                                   -->
+  <!-- MODAL 1: ADICIONAR / EDITAR PRODUTO (ABRE AO CLICAR NO CARD)          -->
   <!-- ===================================================================== -->
-  <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+  <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 id="productModalTitle" class="text-lg font-extrabold text-navy-900">Adicionar Novo Produto</h3>
-        <button onclick="closeProductModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+        <h3 id="productModalTitle" class="text-base font-extrabold text-navy-900">Editar Produto</h3>
+        <button onclick="closeProductModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-sm">✕</button>
       </div>
 
-      <form id="productForm" onsubmit="saveProduct(event)" class="space-y-4 mt-4">
+      <form id="productForm" onsubmit="saveProduct(event)" class="space-y-3 mt-3.5">
         <input type="hidden" id="prodId">
 
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Produto *</label>
-          <input type="text" id="prodName" required placeholder="Ex: Ortobom StarBlack, Colchonete Azul..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Nome do Produto *</label>
+          <input type="text" id="prodName" required placeholder="Ex: Ortobom StarBlack, Colchonete Azul..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Localização na Loja *</label>
-            <select id="prodLocation" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="Fachada">Fachada da Loja</option>
-              <option value="Interior">Interior da Loja</option>
-            </select>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tamanho</label>
+            <input type="text" id="prodSize" list="sizeSuggestions" placeholder="Ex: Queen, Casal..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <datalist id="sizeSuggestions">
+              <option value="Berço (1.30/0.60)">
+              <option value="Solteiro (1.88/0.88)">
+              <option value="Solteirão (1.98/1.08)">
+              <option value="Viúva (1.88/1.28)">
+              <option value="Casal (1.88/1.38)">
+              <option value="Queen (1.98/1.58)">
+              <option value="Super King (2.03/1.93)">
+              <option value="Em pé">
+              <option value="Deitado">
+              <option value="Padrão">
+            </datalist>
           </div>
 
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoria *</label>
-            <select id="prodCategory" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Categoria</label>
+            <select id="prodCategory" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
               <option value="Colchão">Colchão</option>
               <option value="Cama">Cama / Box</option>
               <option value="Colchonete">Colchonete</option>
+              <option value="Travesseiro">Travesseiro</option>
             </select>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tecnologia (Mola / Espuma) *</label>
-            <select id="prodTech" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tipo (Mola / Espuma)</label>
+            <select id="prodTech" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
               <option value="Mola Ensacada">Mola Ensacada</option>
-              <option value="Espuma">100% Espuma</option>
-              <option value="N/A">N/A (Ex: Base Box)</option>
+              <option value="Espuma">Espuma</option>
+              <option value="N/A">Outro / Base</option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Densidade (D20 a D45) *</label>
-            <input type="text" id="prodDensity" list="densitySuggestions" required placeholder="Ex: D20, D23, D26, D45 com D33" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Densidade (D20..D45)</label>
+            <input type="text" id="prodDensity" list="densitySuggestions" placeholder="Ex: D20, D23, D45..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
             <datalist id="densitySuggestions">
               <option value="D20">
               <option value="D23">
@@ -399,42 +352,41 @@ html
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tamanho / Medida</label>
-          <input type="text" id="prodSize" list="sizeSuggestions" placeholder="Ex: Super King (2.03/1.93), Berço (1.30/0.60), Padrão..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-          <datalist id="sizeSuggestions">
-            <option value="Berço (1.30/0.60)">
-            <option value="Solteiro (1.88/0.88)">
-            <option value="Solteirão (1.98/1.08)">
-            <option value="Viúva (1.88/1.28)">
-            <option value="Casal (1.88/1.38)">
-            <option value="Queen (1.98/1.58)">
-            <option value="Super King (2.03/1.93)">
-            <option value="Colchonete">
-            <option value="Padrão">
-          </datalist>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Preço Normal (R$) *</label>
-            <input type="number" step="0.01" min="0" id="prodPrice" required placeholder="Ex: 390.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Preço (R$) *</label>
+            <input type="number" step="0.01" min="0" id="prodPrice" required placeholder="Ex: 390.00" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
           </div>
 
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Preço Promo / Alternativo (R$)</label>
-            <input type="number" step="0.01" min="0" id="prodPromoPrice" placeholder="Opcional (Ex: 329.00)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Preço Promo (R$)</label>
+            <input type="number" step="0.01" min="0" id="prodPromoPrice" placeholder="Opcional (Ex: 329)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observação / Posição / Detalhe</label>
-          <input type="text" id="prodNotes" placeholder="Ex: Mais barato, Meio termo, Em pé, Deitado, Molas SuperPocket..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Local</label>
+            <select id="prodLocation" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="Fachada">Fachada</option>
+              <option value="Interior">Interior</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Leve Observação</label>
+            <input type="text" id="prodNotes" placeholder="Ex: Mais barato, Meio termo..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-extrabold shadow transition">Salvar Produto</button>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button type="button" id="btnDeleteInsideModal" onclick="deleteFromModal()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+            Excluir Item
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeProductModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-extrabold shadow-xs transition">Salvar</button>
+          </div>
         </div>
       </form>
     </div>
@@ -443,31 +395,31 @@ html
   <!-- ===================================================================== -->
   <!-- MODAL 2: ADICIONAR / EDITAR TAMANHO                                   -->
   <!-- ===================================================================== -->
-  <div id="sizeModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+  <div id="sizeModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 id="sizeModalTitle" class="text-lg font-extrabold text-navy-900">Tamanho Padrão</h3>
-        <button onclick="closeSizeModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+        <h3 id="sizeModalTitle" class="text-base font-extrabold text-navy-900">Tamanho Padrão</h3>
+        <button onclick="closeSizeModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-sm">✕</button>
       </div>
-      <form onsubmit="saveSize(event)" class="space-y-4 mt-4">
+      <form onsubmit="saveSize(event)" class="space-y-3 mt-3.5">
         <input type="hidden" id="sizeId">
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Tamanho *</label>
-          <input type="text" id="sizeName" required placeholder="Ex: Queen, Super King, Viúva..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Nome *</label>
+          <input type="text" id="sizeName" required placeholder="Ex: Queen, Viúva..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Comprimento (m) *</label>
-            <input type="text" id="sizeLength" required placeholder="Ex: 1.98" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Comprimento *</label>
+            <input type="text" id="sizeLength" required placeholder="1.98" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Largura (m) *</label>
-            <input type="text" id="sizeWidth" required placeholder="Ex: 1.58" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Largura *</label>
+            <input type="text" id="sizeWidth" required placeholder="1.58" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
           </div>
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" onclick="closeSizeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">Salvar Tamanho</button>
+          <button type="button" onclick="closeSizeModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">Salvar</button>
         </div>
       </form>
     </div>
@@ -476,58 +428,58 @@ html
   <!-- ===================================================================== -->
   <!-- MODAL 3: ADICIONAR / EDITAR BASE BOX                                  -->
   <!-- ===================================================================== -->
-  <div id="baseModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+  <div id="baseModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 id="baseModalTitle" class="text-lg font-extrabold text-navy-900">Valor de Base Box</h3>
-        <button onclick="closeBaseModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+        <h3 id="baseModalTitle" class="text-base font-extrabold text-navy-900">Valor da Base Box</h3>
+        <button onclick="closeBaseModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-sm">✕</button>
       </div>
-      <form onsubmit="saveBase(event)" class="space-y-4 mt-4">
+      <form onsubmit="saveBase(event)" class="space-y-3 mt-3.5">
         <input type="hidden" id="baseId">
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tamanho da Base *</label>
-          <input type="text" id="baseName" required placeholder="Ex: Casal, Queen, SuperKing..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tamanho da Base *</label>
+          <input type="text" id="baseName" required placeholder="Ex: Casal, Queen..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Dimensão (Opcional)</label>
-          <input type="text" id="baseDimension" placeholder="Ex: 1.88 x 1.38m" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Dimensão (Opcional)</label>
+          <input type="text" id="baseDimension" placeholder="Ex: 1.88 x 1.38m" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Valor da Base (R$) *</label>
-          <input type="number" step="0.01" min="0" id="basePrice" required placeholder="Ex: 390.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Valor (R$) *</label>
+          <input type="number" step="0.01" min="0" id="basePrice" required placeholder="390.00" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" onclick="closeBaseModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">Salvar Base</button>
+          <button type="button" onclick="closeBaseModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: CONFIRMAÇÃO DE EXCLUSÃO / RESTAURAÇÃO (SEM USAR confirm())    -->
+  <!-- MODAL 4: CONFIRMAÇÃO (SEM USAR confirm())                             -->
   <!-- ===================================================================== -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <h3 id="confirmTitle" class="text-lg font-extrabold text-navy-900">Confirmar Ação</h3>
-      <p id="confirmMessage" class="text-sm text-slate-600">Tem certeza que deseja continuar?</p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancelar</button>
-        <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Confirmar</button>
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
+      <h3 id="confirmTitle" class="text-base font-extrabold text-navy-900">Confirmar</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed">Tem certeza?</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancelar</button>
+        <button id="confirmActionBtn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Confirmar</button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT: DADOS INICIAIS, PERSISTÊNCIA LOCALSTORAGE E INTERATIVIDADE-->
+  <!-- JAVASCRIPT                                                            -->
   <!-- ===================================================================== -->
   <script>
     const STORAGE_KEY = 'loja_colchoes_catalogo_v1';
 
-    // Dados Iniciais Exatos fornecidos pelo usuário
+    // Dados Iniciais Exatos da Loja
     const DEFAULT_DATA = {
       products: [
-        // FACHADA DA LOJA - COLCHÕES
+        // FACHADA DA LOJA
         {
           id: 'p1',
           name: 'Baby / UltraFlex',
@@ -562,9 +514,8 @@ html
           density: 'D23',
           price: 599.00,
           promoPrice: 500.00,
-          notes: 'Espuma firme D23'
+          notes: 'Firme D23'
         },
-        // FACHADA DA LOJA - CAMAS
         {
           id: 'p4',
           name: 'Base Box',
@@ -575,7 +526,7 @@ html
           density: 'N/A',
           price: 390.00,
           promoPrice: null,
-          notes: 'Exposição fachada da loja'
+          notes: 'Fachada'
         },
         {
           id: 'p5',
@@ -584,71 +535,70 @@ html
           category: 'Cama',
           size: 'Padrão',
           tech: 'Espuma',
-          density: 'D20/D23',
+          density: 'D20',
           price: 590.00,
           promoPrice: null,
-          notes: 'Conjunto cama box fachada'
+          notes: 'Fachada'
         },
-        // FACHADA DA LOJA - COLCHONETES
         {
           id: 'p6',
-          name: 'Colchonete Azul (Em pé)',
+          name: 'Colchonete Azul',
           location: 'Fachada',
           category: 'Colchonete',
-          size: 'Colchonete',
+          size: 'Em pé',
           tech: 'Espuma',
           density: 'D20',
           price: 349.00,
           promoPrice: null,
-          notes: 'Exposição em pé'
+          notes: 'Em pé na fachada'
         },
         {
           id: 'p7',
-          name: 'Colchonete Azul (Deitado)',
+          name: 'Colchonete Azul',
           location: 'Fachada',
           category: 'Colchonete',
-          size: 'Colchonete',
+          size: 'Deitado',
           tech: 'Espuma',
           density: 'D20',
           price: 149.00,
           promoPrice: null,
-          notes: 'Exposição deitado'
+          notes: 'Deitado na fachada'
         },
         {
           id: 'p8',
-          name: 'Colchonete Preto (Deitado)',
+          name: 'Colchonete Preto',
           location: 'Fachada',
           category: 'Colchonete',
-          size: 'Colchonete',
+          size: 'Deitado',
           tech: 'Espuma',
           density: 'D20',
           price: 109.00,
           promoPrice: null,
-          notes: 'Exposição deitado'
+          notes: 'Deitado na fachada'
         },
         {
           id: 'p9',
-          name: 'Colchonete Preto (Em pé)',
+          name: 'Colchonete Preto',
           location: 'Fachada',
           category: 'Colchonete',
-          size: 'Colchonete',
+          size: 'Em pé',
           tech: 'Espuma',
           density: 'D20',
           price: 199.00,
           promoPrice: null,
-          notes: 'Exposição em pé'
+          notes: 'Em pé na fachada'
         },
         {
           id: 'p10',
-          name: 'Colchonete Branco (Em pé)',
+          name: 'Colchonete Branco',
           location: 'Fachada',
           category: 'Colchonete',
-          size: 'Colchonete',
+          size: 'Em pé',
           tech: 'Espuma',
           density: 'D20',
           price: 199.00,
           promoPrice: null,
-          notes: 'Exposição em pé'
+          notes: 'Em pé na fachada'
         },
         // INTERIOR DA LOJA
         {
@@ -661,7 +611,7 @@ html
           density: 'D45 com D33',
           price: 2989.00,
           promoPrice: null,
-          notes: 'Mola Ensacada / D45 com Viscoelástica D33'
+          notes: 'Interior da loja'
         },
         {
           id: 'p12',
@@ -673,7 +623,7 @@ html
           density: 'D26',
           price: 2159.00,
           promoPrice: null,
-          notes: 'Mola Ensacada / Espuma D26'
+          notes: 'Interior da loja'
         }
       ],
       sizes: [
@@ -694,8 +644,8 @@ html
       ]
     };
 
-    // Estado da aplicação
     let appState = loadState();
+    let activeQuickFilter = 'ALL';
 
     function loadState() {
       try {
@@ -720,14 +670,19 @@ html
       }
     }
 
-    // Formatar moeda BRL
     function formatBRL(val) {
       const num = parseFloat(val);
-      if (isNaN(num)) return 'R$ 0,00';
-      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      if (isNaN(num)) return 'R$ 0';
+      // Remove ",00" quando o valor for inteiro para economizar espaço em telas pequenas
+      const isWhole = num % 1 === 0;
+      return num.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        minimumFractionDigits: isWhole ? 0 : 2,
+        maximumFractionDigits: 2
+      });
     }
 
-    // Toast notification
     let toastTimeout;
     function showToast(message, type = 'success') {
       const toast = document.getElementById('toast');
@@ -735,18 +690,16 @@ html
       const msg = document.getElementById('toastMsg');
 
       msg.textContent = message;
-      icon.className = `w-2.5 h-2.5 rounded-full ${type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'}`;
+      icon.className = `w-2 h-2 rounded-full shrink-0 ${type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'}`;
 
       toast.classList.remove('hidden');
-      setTimeout(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      }, 10);
+      setTimeout(() => toast.classList.remove('opacity-0'), 10);
 
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
-        toast.classList.add('translate-y-2', 'opacity-0');
-        setTimeout(() => toast.classList.add('hidden'), 300);
-      }, 3000);
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 200);
+      }, 2500);
     }
 
     // Troca de Abas
@@ -756,10 +709,10 @@ html
         const btn = document.getElementById(`tab-${t}`);
         if (t === tabName) {
           view.classList.remove('hidden');
-          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-500 text-navy-950';
+          btn.className = 'tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-center transition bg-amber-500 text-navy-950 truncate';
         } else {
           view.classList.add('hidden');
-          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-800';
+          btn.className = 'tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-center transition text-slate-300 hover:text-white truncate';
         }
       });
 
@@ -769,44 +722,53 @@ html
     }
 
     // =========================================================================
-    // RENDERIZAÇÃO DO CATÁLOGO
+    // FILTROS E RENDERIZAÇÃO COMPACTA DO CATÁLOGO (CARDS CLICÁVEIS)
     // =========================================================================
-    function renderCatalog() {
-      const search = document.getElementById('filterSearch').value.toLowerCase().trim();
-      const locFilter = document.getElementById('filterLocation').value;
-      const catFilter = document.getElementById('filterCategory').value;
-      const techDensityFilter = document.getElementById('filterTechDensity').value;
+    function setQuickFilter(filterVal) {
+      activeQuickFilter = filterVal;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.dataset.filter === filterVal) {
+          btn.className = 'filter-pill px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-navy-900 text-white transition';
+        } else {
+          btn.className = 'filter-pill px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+        }
+      });
+      renderCatalog();
+    }
 
-      // Atualizar contadores gerais
-      document.getElementById('statTotal').textContent = appState.products.length;
-      document.getElementById('statFachada').textContent = appState.products.filter(p => p.location === 'Fachada').length;
-      document.getElementById('statInterior').textContent = appState.products.filter(p => p.location === 'Interior').length;
-      document.getElementById('statMola').textContent = appState.products.filter(p => p.tech === 'Mola Ensacada').length;
+    function renderCatalog() {
+      const searchInput = document.getElementById('filterSearch');
+      const search = searchInput.value.toLowerCase().trim();
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      if (search.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      document.getElementById('countAll').textContent = appState.products.length;
 
       const filtered = appState.products.filter(p => {
         const matchSearch =
           p.name.toLowerCase().includes(search) ||
           (p.size && p.size.toLowerCase().includes(search)) ||
           (p.notes && p.notes.toLowerCase().includes(search)) ||
-          (p.density && p.density.toLowerCase().includes(search));
+          (p.density && p.density.toLowerCase().includes(search)) ||
+          (p.tech && p.tech.toLowerCase().includes(search));
 
-        const matchLoc = locFilter === 'ALL' || p.location === locFilter;
-        const matchCat = catFilter === 'ALL' || p.category === catFilter;
-
-        let matchTechDensity = true;
-        if (techDensityFilter !== 'ALL') {
-          if (techDensityFilter === 'Mola Ensacada' || techDensityFilter === 'Espuma') {
-            matchTechDensity = p.tech === techDensityFilter;
-          } else {
-            // Busca densidade (D20, D23, D26, D28, D33, D45)
-            matchTechDensity = p.density && p.density.toUpperCase().includes(techDensityFilter);
-          }
+        let matchPill = true;
+        if (activeQuickFilter === 'Fachada' || activeQuickFilter === 'Interior') {
+          matchPill = p.location === activeQuickFilter;
+        } else if (activeQuickFilter === 'Mola Ensacada' || activeQuickFilter === 'Espuma') {
+          matchPill = p.tech === activeQuickFilter;
+        } else if (activeQuickFilter === 'Travesseiro') {
+          matchPill = p.category === 'Travesseiro';
         }
 
-        return matchSearch && matchLoc && matchCat && matchTechDensity;
+        return matchSearch && matchPill;
       });
 
-      document.getElementById('catalogCount').textContent = filtered.length;
       const grid = document.getElementById('catalogGrid');
       const empty = document.getElementById('catalogEmpty');
 
@@ -820,121 +782,78 @@ html
       grid.classList.remove('hidden');
 
       grid.innerHTML = filtered.map(p => {
-        // Badge de Localização
-        const locBadge = p.location === 'Interior'
-          ? `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">Interior da Loja</span>`
-          : `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">Fachada da Loja</span>`;
+        // Monta o texto limpo de Tipo / Densidade (Ex: "Mola Ensacada • D45 com D33" ou "Espuma • D20")
+        const techParts = [];
+        if (p.tech && p.tech !== 'N/A') techParts.push(p.tech);
+        if (p.density && p.density !== 'N/A') techParts.push(p.density);
+        const typeDensityText = techParts.length > 0 ? techParts.join(' • ') : (p.category || 'Padrão');
 
-        // Badge de Tecnologia
-        let techBadge = '';
-        if (p.tech === 'Mola Ensacada') {
-          techBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200">Mola Ensacada</span>`;
-        } else if (p.tech === 'Espuma') {
-          techBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">100% Espuma</span>`;
-        } else {
-          techBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Estrutura Box</span>`;
-        }
-
-        // Badge de Densidade
-        const densityBadge = (p.density && p.density !== 'N/A')
-          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-100 text-purple-900 border border-purple-200">Densidade: ${p.density}</span>`
-          : '';
-
-        // Exibição de Preço (Normal vs Promo)
-        let priceBlock = '';
-        if (p.promoPrice && parseFloat(p.promoPrice) > 0) {
-          priceBlock = `
-            <div>
-              <span class="block text-[11px] text-slate-400 line-through font-medium">De ${formatBRL(p.price)}</span>
-              <span class="text-xl font-extrabold text-emerald-700">${formatBRL(p.promoPrice)}</span>
-            </div>
-          `;
-        } else {
-          priceBlock = `
-            <div>
-              <span class="block text-[10px] uppercase font-bold text-slate-400">Valor</span>
-              <span class="text-xl font-extrabold text-navy-900">${formatBRL(p.price)}</span>
-            </div>
-          `;
-        }
+        // Preço compacto (R$ 390 / R$ 329 ou R$ 2.989)
+        const priceHtml = (p.promoPrice && parseFloat(p.promoPrice) > 0)
+          ? `<div class="text-right shrink-0">
+               <span class="block text-[10px] text-slate-400 line-through leading-none">${formatBRL(p.price)}</span>
+               <span class="text-base sm:text-lg font-extrabold text-emerald-700 leading-tight">${formatBRL(p.promoPrice)}</span>
+             </div>`
+          : `<div class="text-right shrink-0">
+               <span class="text-base sm:text-lg font-extrabold text-navy-900 leading-tight">${formatBRL(p.price)}</span>
+             </div>`;
 
         return `
-          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-400 transition flex flex-col justify-between overflow-hidden">
-            <div class="p-5 space-y-3.5">
-              <!-- Topo: Localização e Categoria -->
-              <div class="flex items-center justify-between gap-2">
-                ${locBadge}
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">${p.category}</span>
+          <div onclick="openProductModal('${p.id}')" role="button" tabindex="0" class="bg-white rounded-xl border border-slate-200 hover:border-amber-400 active:scale-[0.99] p-3.5 shadow-2xs transition cursor-pointer flex flex-col justify-between gap-2 select-none">
+            <!-- Linha 1: Nome + Tamanho à esquerda | Preço à direita -->
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0">
+                <h3 class="text-sm sm:text-base font-extrabold text-navy-900 leading-snug break-words">${p.name}</h3>
+                <p class="text-xs font-medium text-slate-500 truncate mt-0.5">${p.size || 'Padrão'}</p>
               </div>
-
-              <!-- Nome e Tamanho -->
-              <div>
-                <h3 class="text-lg font-extrabold text-navy-900 leading-snug">${p.name}</h3>
-                <p class="text-xs font-semibold text-slate-500 mt-0.5">Tamanho: <span class="text-slate-700">${p.size || 'Padrão'}</span></p>
-              </div>
-
-              <!-- Badges Tecnologia e Densidade -->
-              <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                ${techBadge}
-                ${densityBadge}
-              </div>
-
-              <!-- Observação -->
-              ${p.notes ? `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-700">
-                  <strong class="text-slate-900">Obs:</strong> ${p.notes}
-                </div>
-              ` : ''}
+              ${priceHtml}
             </div>
 
-            <!-- Rodapé: Preço e Ações -->
-            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-              ${priceBlock}
-              <div class="flex items-center gap-1.5">
-                <button onclick="openProductModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition" title="Editar produto">
-                  Editar
-                </button>
-                <button onclick="confirmDeleteProduct('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-300 hover:border-rose-300 text-xs font-bold transition" title="Excluir produto">
-                  ✕
-                </button>
-              </div>
+            <!-- Linha 2: Tipo/Densidade (D20..D45) + Leve Observação -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-800 shrink-0">
+                ${typeDensityText}
+              </span>
+              ${p.notes ? `<span class="text-[11px] text-slate-500 truncate">${p.notes}</span>` : ''}
             </div>
-          </article>
+          </div>
         `;
       }).join('');
     }
 
     function clearCatalogFilters() {
       document.getElementById('filterSearch').value = '';
-      document.getElementById('filterLocation').value = 'ALL';
-      document.getElementById('filterCategory').value = 'ALL';
-      document.getElementById('filterTechDensity').value = 'ALL';
-      renderCatalog();
+      setQuickFilter('ALL');
     }
 
-    // CRUD Produtos
+    // =========================================================================
+    // MODAL DE PRODUTO (CRIAR / EDITAR / EXCLUIR AO CLICAR NO CARD)
+    // =========================================================================
     function openProductModal(id = null) {
       const modal = document.getElementById('productModal');
       const title = document.getElementById('productModalTitle');
+      const deleteBtn = document.getElementById('btnDeleteInsideModal');
 
       if (id) {
         const prod = appState.products.find(p => p.id === id);
         if (!prod) return;
-        title.textContent = 'Editar Produto';
+        title.textContent = 'Editar Item';
         document.getElementById('prodId').value = prod.id;
         document.getElementById('prodName').value = prod.name;
-        document.getElementById('prodLocation').value = prod.location;
-        document.getElementById('prodCategory').value = prod.category;
-        document.getElementById('prodTech').value = prod.tech;
-        document.getElementById('prodDensity').value = prod.density;
         document.getElementById('prodSize').value = prod.size || '';
+        document.getElementById('prodCategory').value = prod.category || 'Colchão';
+        document.getElementById('prodTech').value = prod.tech || 'Espuma';
+        document.getElementById('prodDensity').value = prod.density || '';
         document.getElementById('prodPrice').value = prod.price;
         document.getElementById('prodPromoPrice').value = prod.promoPrice || '';
+        document.getElementById('prodLocation').value = prod.location || 'Fachada';
         document.getElementById('prodNotes').value = prod.notes || '';
+        deleteBtn.classList.remove('hidden');
       } else {
-        title.textContent = 'Adicionar Novo Produto';
+        title.textContent = 'Novo Item';
         document.getElementById('productForm').reset();
         document.getElementById('prodId').value = '';
+        deleteBtn.classList.add('hidden');
       }
 
       modal.classList.remove('hidden');
@@ -952,23 +871,23 @@ html
       const productData = {
         id: id || 'p_' + Date.now(),
         name: document.getElementById('prodName').value.trim(),
-        location: document.getElementById('prodLocation').value,
+        size: document.getElementById('prodSize').value.trim() || 'Padrão',
         category: document.getElementById('prodCategory').value,
         tech: document.getElementById('prodTech').value,
         density: document.getElementById('prodDensity').value.trim() || 'N/A',
-        size: document.getElementById('prodSize').value.trim() || 'Padrão',
         price: parseFloat(document.getElementById('prodPrice').value) || 0,
         promoPrice: promoVal ? parseFloat(promoVal) : null,
+        location: document.getElementById('prodLocation').value,
         notes: document.getElementById('prodNotes').value.trim()
       };
 
       if (id) {
         const idx = appState.products.findIndex(p => p.id === id);
         if (idx !== -1) appState.products[idx] = productData;
-        showToast('Produto atualizado com sucesso!');
+        showToast('Item atualizado!');
       } else {
         appState.products.unshift(productData);
-        showToast('Novo produto adicionado à loja!');
+        showToast('Item adicionado!');
       }
 
       saveState();
@@ -977,18 +896,20 @@ html
       closeProductModal();
     }
 
-    function confirmDeleteProduct(id) {
+    function deleteFromModal() {
+      const id = document.getElementById('prodId').value;
+      if (!id) return;
       const prod = appState.products.find(p => p.id === id);
-      if (!prod) return;
+      closeProductModal();
       openConfirmModal(
-        'Excluir Produto',
-        `Deseja remover "${prod.name}" do catálogo da loja?`,
+        'Excluir Item',
+        `Remover "${prod ? prod.name : 'este item'}" do catálogo?`,
         () => {
           appState.products = appState.products.filter(p => p.id !== id);
           saveState();
           renderCatalog();
           populateComboCalculator();
-          showToast('Produto removido.', 'error');
+          showToast('Item removido.', 'error');
         }
       );
     }
@@ -1000,15 +921,13 @@ html
       const tbody = document.getElementById('sizesTableBody');
       tbody.innerHTML = appState.sizes.map(s => `
         <tr class="hover:bg-slate-50 transition">
-          <td class="py-3.5 px-5 font-extrabold text-navy-900">${s.name}</td>
-          <td class="py-3.5 px-5 font-medium text-slate-700">${s.length} m</td>
-          <td class="py-3.5 px-5 font-medium text-slate-700">${s.width} m</td>
-          <td class="py-3.5 px-5">
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">${s.length} / ${s.width}</span>
+          <td class="py-2.5 px-3 sm:px-5 font-bold text-navy-900">${s.name}</td>
+          <td class="py-2.5 px-3 sm:px-5">
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">${s.length} / ${s.width}</span>
           </td>
-          <td class="py-3.5 px-5 text-right space-x-1">
-            <button onclick="openSizeModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">Editar</button>
-            <button onclick="deleteSize('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-xs font-bold text-rose-600">✕</button>
+          <td class="py-2.5 px-3 sm:px-5 text-right whitespace-nowrap space-x-1">
+            <button onclick="openSizeModal('${s.id}')" class="px-2 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700">Editar</button>
+            <button onclick="deleteSize('${s.id}')" class="px-2 py-1 rounded-md bg-white hover:bg-rose-50 border border-slate-300 text-[11px] font-bold text-rose-600">✕</button>
           </td>
         </tr>
       `).join('');
@@ -1025,7 +944,7 @@ html
         document.getElementById('sizeLength').value = s.length;
         document.getElementById('sizeWidth').value = s.width;
       } else {
-        document.getElementById('sizeModalTitle').textContent = 'Adicionar Novo Tamanho';
+        document.getElementById('sizeModalTitle').textContent = 'Novo Tamanho';
         document.getElementById('sizeId').value = '';
         document.getElementById('sizeName').value = '';
         document.getElementById('sizeLength').value = '';
@@ -1054,7 +973,7 @@ html
         showToast('Tamanho atualizado!');
       } else {
         appState.sizes.push(obj);
-        showToast('Novo tamanho adicionado!');
+        showToast('Tamanho adicionado!');
       }
 
       saveState();
@@ -1063,7 +982,7 @@ html
     }
 
     function deleteSize(id) {
-      openConfirmModal('Excluir Tamanho', 'Deseja remover este tamanho da tabela?', () => {
+      openConfirmModal('Excluir Tamanho', 'Remover este tamanho da tabela?', () => {
         appState.sizes = appState.sizes.filter(x => x.id !== id);
         saveState();
         renderSizesTable();
@@ -1078,12 +997,14 @@ html
       const tbody = document.getElementById('basesTableBody');
       tbody.innerHTML = appState.bases.map(b => `
         <tr class="hover:bg-slate-50 transition">
-          <td class="py-3.5 px-5 font-extrabold text-navy-900">${b.name}</td>
-          <td class="py-3.5 px-5 text-xs font-semibold text-slate-500">${b.dimension || '-'}</td>
-          <td class="py-3.5 px-5 font-extrabold text-emerald-700">${formatBRL(b.price)}</td>
-          <td class="py-3.5 px-5 text-right space-x-1">
-            <button onclick="openBaseModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">Editar</button>
-            <button onclick="deleteBase('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-xs font-bold text-rose-600">✕</button>
+          <td class="py-2.5 px-3 sm:px-5">
+            <span class="font-bold text-navy-900 block">${b.name}</span>
+            ${b.dimension ? `<span class="text-[11px] text-slate-400">${b.dimension}</span>` : ''}
+          </td>
+          <td class="py-2.5 px-3 sm:px-5 font-extrabold text-emerald-700 whitespace-nowrap">${formatBRL(b.price)}</td>
+          <td class="py-2.5 px-3 sm:px-5 text-right whitespace-nowrap space-x-1">
+            <button onclick="openBaseModal('${b.id}')" class="px-2 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700">Editar</button>
+            <button onclick="deleteBase('${b.id}')" class="px-2 py-1 rounded-md bg-white hover:bg-rose-50 border border-slate-300 text-[11px] font-bold text-rose-600">✕</button>
           </td>
         </tr>
       `).join('');
@@ -1094,13 +1015,13 @@ html
       if (id) {
         const b = appState.bases.find(x => x.id === id);
         if (!b) return;
-        document.getElementById('baseModalTitle').textContent = 'Editar Valor da Base';
+        document.getElementById('baseModalTitle').textContent = 'Editar Base';
         document.getElementById('baseId').value = b.id;
         document.getElementById('baseName').value = b.name;
         document.getElementById('baseDimension').value = b.dimension || '';
         document.getElementById('basePrice').value = b.price;
       } else {
-        document.getElementById('baseModalTitle').textContent = 'Adicionar Valor de Base';
+        document.getElementById('baseModalTitle').textContent = 'Nova Base Box';
         document.getElementById('baseId').value = '';
         document.getElementById('baseName').value = '';
         document.getElementById('baseDimension').value = '';
@@ -1126,10 +1047,10 @@ html
       if (id) {
         const idx = appState.bases.findIndex(x => x.id === id);
         if (idx !== -1) appState.bases[idx] = obj;
-        showToast('Valor da base atualizado!');
+        showToast('Base atualizada!');
       } else {
         appState.bases.push(obj);
-        showToast('Nova base adicionada!');
+        showToast('Base adicionada!');
       }
 
       saveState();
@@ -1139,7 +1060,7 @@ html
     }
 
     function deleteBase(id) {
-      openConfirmModal('Excluir Base', 'Deseja remover este valor de base da tabela?', () => {
+      openConfirmModal('Excluir Base', 'Remover esta base da tabela?', () => {
         appState.bases = appState.bases.filter(x => x.id !== id);
         saveState();
         renderBasesTable();
@@ -1148,7 +1069,6 @@ html
       });
     }
 
-    // Calculadora de Conjunto (Colchão + Base Box)
     function populateComboCalculator() {
       const selMattress = document.getElementById('calcSelectMattress');
       const selBase = document.getElementById('calcSelectBase');
@@ -1157,10 +1077,10 @@ html
 
       selMattress.innerHTML = colchaoItems.map(p => {
         const displayPrice = p.promoPrice ? `${formatBRL(p.promoPrice)} (Promo)` : formatBRL(p.price);
-        return `<option value="${p.id}">${p.name} [${p.location}] — ${displayPrice}</option>`;
+        return `<option value="${p.id}">${p.name} — ${displayPrice}</option>`;
       }).join('');
 
-      selBase.innerHTML = `<option value="NONE">Sem Base Box (R$ 0,00)</option>` + appState.bases.map(b => {
+      selBase.innerHTML = `<option value="NONE">Sem Base Box (R$ 0)</option>` + appState.bases.map(b => {
         return `<option value="${b.id}">Base ${b.name} — ${formatBRL(b.price)}</option>`;
       }).join('');
 
@@ -1189,7 +1109,7 @@ html
     }
 
     // =========================================================================
-    // BACKUP JSON (EXPORTAR / IMPORTAR) E RESTAURAR PADRÃO
+    // BACKUP JSON E RESTAURAR PADRÃO
     // =========================================================================
     function exportJSON() {
       const dataStr = JSON.stringify(appState, null, 2);
@@ -1198,12 +1118,12 @@ html
       const a = document.createElement('a');
       const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `backup_loja_colchoes_${dateStr}.json`;
+      a.download = `backup_loja_${dateStr}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Backup JSON baixado com sucesso!');
+      showToast('Backup baixado!');
     }
 
     function importJSON(event) {
@@ -1218,12 +1138,12 @@ html
             appState = parsed;
             saveState();
             renderAll();
-            showToast('Backup JSON importado com sucesso!');
+            showToast('Backup importado!');
           } else {
-            showToast('Arquivo JSON inválido ou incompatível.', 'error');
+            showToast('Arquivo inválido.', 'error');
           }
         } catch (err) {
-          showToast('Erro ao ler o arquivo JSON.', 'error');
+          showToast('Erro ao ler JSON.', 'error');
         }
         event.target.value = '';
       };
@@ -1232,18 +1152,17 @@ html
 
     function openResetConfirm() {
       openConfirmModal(
-        'Restaurar Dados Originais',
-        'Isso irá apagar as alterações feitas e restaurar os 12 produtos originais da Fachada/Interior, Tamanhos e Bases. Deseja continuar?',
+        'Restaurar Padrão',
+        'Voltar aos itens originais da Fachada/Interior, Tamanhos e Bases?',
         () => {
           appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
           saveState();
           renderAll();
-          showToast('Catálogo restaurado para o padrão original!');
+          showToast('Catálogo restaurado!');
         }
       );
     }
 
-    // Modal de Confirmação Genérico
     let confirmCallback = null;
     function openConfirmModal(title, message, onConfirm) {
       document.getElementById('confirmTitle').textContent = title;
@@ -1262,7 +1181,6 @@ html
       closeConfirmModal();
     });
 
-    // Inicialização Geral
     function renderAll() {
       renderCatalog();
       renderSizesTable();
