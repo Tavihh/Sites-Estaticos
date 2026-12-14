@@ -1,0 +1,1276 @@
+html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo & Tabela de Consulta | Gestão da Loja</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification (Substitui alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toastMsg">Ação realizada com sucesso!</span>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 flex items-center justify-center font-extrabold text-lg shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Painel Rápido da Loja</h1>
+              <p class="text-xs text-slate-400">Catálogo Fachada &amp; Interior • Tamanhos • Bases Box</p>
+            </div>
+          </div>
+
+          <!-- Mobile Add Button -->
+          <button onclick="openProductModal()" class="md:hidden px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs shadow transition flex items-center gap-1.5">
+            <span>+ Produto</span>
+          </button>
+        </div>
+
+        <!-- Action Buttons (Backup, Import, Reset, Add) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Baixar arquivo de backup JSON">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar Backup
+          </button>
+
+          <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Carregar arquivo JSON salvo">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Importar JSON
+            <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importJSON(event)">
+          </label>
+
+          <button onclick="openResetConfirm()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-200 text-xs font-semibold border border-slate-700 hover:border-rose-800 transition" title="Voltar aos itens originais da loja">
+            Restaurar Padrão
+          </button>
+
+          <button onclick="openProductModal()" class="hidden md:flex px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold text-xs shadow-md transition items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Adicionar Produto
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-navy-950/60 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto gap-1 py-2">
+        <button onclick="switchTab('catalogo')" id="tab-catalogo" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-500 text-navy-950">
+          1. Catálogo (Fachada &amp; Interior)
+        </button>
+        <button onclick="switchTab('tamanhos')" id="tab-tamanhos" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-800">
+          2. Tabela de Tamanhos Padrão
+        </button>
+        <button onclick="switchTab('bases')" id="tab-bases" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-800">
+          3. Valores de Bases &amp; Calculadora Conjunto
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: CATÁLOGO DA LOJA (FACHADA & INTERIOR)                          -->
+    <!-- ===================================================================== -->
+    <section id="view-catalogo" class="space-y-6">
+      
+      <!-- Summary Counters -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold uppercase text-slate-400">Total Cadastrado</span>
+          <p id="statTotal" class="text-2xl font-extrabold text-navy-900 mt-1">12</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold uppercase text-amber-600">Fachada da Loja</span>
+          <p id="statFachada" class="text-2xl font-extrabold text-navy-900 mt-1">10</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold uppercase text-indigo-600">Interior da Loja</span>
+          <p id="statInterior" class="text-2xl font-extrabold text-navy-900 mt-1">2</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold uppercase text-emerald-600">Mola Ensacada</span>
+          <p id="statMola" class="text-2xl font-extrabold text-navy-900 mt-1">2</p>
+        </div>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- Search -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Buscar Produto, Tamanho ou Obs</label>
+            <div class="relative">
+              <input type="text" id="filterSearch" oninput="renderCatalog()" placeholder="Ex: StarBlack, Baby, Azul, D20, Queen..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Location Filter -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Localização na Loja</label>
+            <select id="filterLocation" onchange="renderCatalog()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">Todos os Locais</option>
+              <option value="Fachada">Fachada da Loja</option>
+              <option value="Interior">Interior da Loja</option>
+            </select>
+          </div>
+
+          <!-- Category Filter -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Categoria</label>
+            <select id="filterCategory" onchange="renderCatalog()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">Todas as Categorias</option>
+              <option value="Colchão">Colchões</option>
+              <option value="Cama">Camas / Box</option>
+              <option value="Colchonete">Colchonetes</option>
+            </select>
+          </div>
+
+          <!-- Technology & Density Filter -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tipo / Densidade (D)</label>
+            <select id="filterTechDensity" onchange="renderCatalog()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">Todos (Mola e Espuma)</option>
+              <option value="Mola Ensacada">Mola Ensacada</option>
+              <option value="Espuma">Somente Espuma</option>
+              <option value="D20">Densidade D20</option>
+              <option value="D23">Densidade D23</option>
+              <option value="D26">Densidade D26</option>
+              <option value="D28">Densidade D28</option>
+              <option value="D33">Densidade D33</option>
+              <option value="D45">Densidade D45</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <span class="text-slate-600">Exibindo <strong id="catalogCount" class="text-navy-900">12</strong> itens</span>
+          <button onclick="clearCatalogFilters()" class="text-amber-700 hover:text-amber-900 font-bold">Limpar Filtros</button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="catalogEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+        <p class="text-base font-bold text-slate-800">Nenhum produto encontrado com esses filtros.</p>
+        <p class="text-xs text-slate-500 mt-1">Tente limpar os filtros ou adicione um novo item clicando no botão "+ Adicionar Produto".</p>
+        <button onclick="clearCatalogFilters()" class="mt-4 px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">Mostrar Todos</button>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Cards renderizados via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: TABELA DE TAMANHOS PADRÃO                                      -->
+    <!-- ===================================================================== -->
+    <section id="view-tamanhos" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-navy-900">Tabela Oficial de Tamanhos de Colchões</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Consulta rápida de medidas (Comprimento x Largura). Você pode editar ou adicionar novos tamanhos.</p>
+          </div>
+          <button onclick="openSizeModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition self-start sm:self-auto">
+            + Adicionar Tamanho
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-5 font-bold">Nome do Tamanho</th>
+                <th class="py-3.5 px-5 font-bold">Comprimento (m)</th>
+                <th class="py-3.5 px-5 font-bold">Largura (m)</th>
+                <th class="py-3.5 px-5 font-bold">Medida Resumida</th>
+                <th class="py-3.5 px-5 font-bold text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="sizesTableBody" class="divide-y divide-slate-200 text-sm">
+              <!-- Populado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: VALORES DE BASES BOX & CALCULADORA DE CONJUNTO                 -->
+    <!-- ===================================================================== -->
+    <section id="view-bases" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Tabela de Bases Box -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-navy-900">Tabela de Valores — Bases Box</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Valores atualizados das bases sommier por tamanho.</p>
+            </div>
+            <button onclick="openBaseModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition self-start sm:self-auto">
+              + Adicionar Base
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5 font-bold">Tamanho da Base</th>
+                  <th class="py-3.5 px-5 font-bold">Dimensão</th>
+                  <th class="py-3.5 px-5 font-bold">Valor (R$)</th>
+                  <th class="py-3.5 px-5 font-bold text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="basesTableBody" class="divide-y divide-slate-200 text-sm">
+                <!-- Populado via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Calculadora Rápida de Conjunto (Colchão + Base) -->
+        <div class="lg:col-span-5">
+          <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-lg border border-slate-800 space-y-5 sticky top-28">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-500 text-navy-950 flex items-center justify-center font-extrabold">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </span>
+              <div>
+                <h3 class="text-lg font-extrabold leading-tight">Calculadora de Conjunto</h3>
+                <p class="text-xs text-slate-400">Some Colchão + Base Box na hora para o cliente</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">1. Escolha o Colchão / Produto</label>
+                <select id="calcSelectMattress" onchange="updateComboTotal()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  <!-- Populado via JS -->
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">2. Escolha a Base Box</label>
+                <select id="calcSelectBase" onchange="updateComboTotal()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  <!-- Populado via JS -->
+                </select>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <input type="checkbox" id="calcUsePromo" checked onchange="updateComboTotal()" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 bg-slate-800 border-slate-600">
+                <label for="calcUsePromo" class="text-xs text-slate-300">Usar preço promocional / menor valor quando disponível</label>
+              </div>
+            </div>
+
+            <!-- Resultado da Soma -->
+            <div class="p-4 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+              <div class="flex justify-between text-xs text-slate-400">
+                <span>Colchão selecionado:</span>
+                <span id="comboMattressPrice" class="font-semibold text-slate-200">R$ 0,00</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-400">
+                <span>Base Box selecionada:</span>
+                <span id="comboBasePrice" class="font-semibold text-slate-200">R$ 0,00</span>
+              </div>
+              <div class="pt-2 border-t border-slate-700 flex items-baseline justify-between">
+                <span class="text-xs font-bold uppercase text-amber-400">Total do Conjunto:</span>
+                <span id="comboTotalPrice" class="text-2xl sm:text-3xl font-extrabold text-white">R$ 0,00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADICIONAR / EDITAR PRODUTO                                   -->
+  <!-- ===================================================================== -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="productModalTitle" class="text-lg font-extrabold text-navy-900">Adicionar Novo Produto</h3>
+        <button onclick="closeProductModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+
+      <form id="productForm" onsubmit="saveProduct(event)" class="space-y-4 mt-4">
+        <input type="hidden" id="prodId">
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Produto *</label>
+          <input type="text" id="prodName" required placeholder="Ex: Ortobom StarBlack, Colchonete Azul..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Localização na Loja *</label>
+            <select id="prodLocation" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="Fachada">Fachada da Loja</option>
+              <option value="Interior">Interior da Loja</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoria *</label>
+            <select id="prodCategory" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="Colchão">Colchão</option>
+              <option value="Cama">Cama / Box</option>
+              <option value="Colchonete">Colchonete</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tecnologia (Mola / Espuma) *</label>
+            <select id="prodTech" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="Mola Ensacada">Mola Ensacada</option>
+              <option value="Espuma">100% Espuma</option>
+              <option value="N/A">N/A (Ex: Base Box)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Densidade (D20 a D45) *</label>
+            <input type="text" id="prodDensity" list="densitySuggestions" required placeholder="Ex: D20, D23, D26, D45 com D33" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <datalist id="densitySuggestions">
+              <option value="D20">
+              <option value="D23">
+              <option value="D26">
+              <option value="D28">
+              <option value="D33">
+              <option value="D45">
+              <option value="D45 com D33">
+              <option value="N/A">
+            </datalist>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tamanho / Medida</label>
+          <input type="text" id="prodSize" list="sizeSuggestions" placeholder="Ex: Super King (2.03/1.93), Berço (1.30/0.60), Padrão..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <datalist id="sizeSuggestions">
+            <option value="Berço (1.30/0.60)">
+            <option value="Solteiro (1.88/0.88)">
+            <option value="Solteirão (1.98/1.08)">
+            <option value="Viúva (1.88/1.28)">
+            <option value="Casal (1.88/1.38)">
+            <option value="Queen (1.98/1.58)">
+            <option value="Super King (2.03/1.93)">
+            <option value="Colchonete">
+            <option value="Padrão">
+          </datalist>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Preço Normal (R$) *</label>
+            <input type="number" step="0.01" min="0" id="prodPrice" required placeholder="Ex: 390.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Preço Promo / Alternativo (R$)</label>
+            <input type="number" step="0.01" min="0" id="prodPromoPrice" placeholder="Opcional (Ex: 329.00)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observação / Posição / Detalhe</label>
+          <input type="text" id="prodNotes" placeholder="Ex: Mais barato, Meio termo, Em pé, Deitado, Molas SuperPocket..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-extrabold shadow transition">Salvar Produto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADICIONAR / EDITAR TAMANHO                                   -->
+  <!-- ===================================================================== -->
+  <div id="sizeModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="sizeModalTitle" class="text-lg font-extrabold text-navy-900">Tamanho Padrão</h3>
+        <button onclick="closeSizeModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <form onsubmit="saveSize(event)" class="space-y-4 mt-4">
+        <input type="hidden" id="sizeId">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Tamanho *</label>
+          <input type="text" id="sizeName" required placeholder="Ex: Queen, Super King, Viúva..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Comprimento (m) *</label>
+            <input type="text" id="sizeLength" required placeholder="Ex: 1.98" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Largura (m) *</label>
+            <input type="text" id="sizeWidth" required placeholder="Ex: 1.58" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeSizeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">Salvar Tamanho</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: ADICIONAR / EDITAR BASE BOX                                  -->
+  <!-- ===================================================================== -->
+  <div id="baseModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="baseModalTitle" class="text-lg font-extrabold text-navy-900">Valor de Base Box</h3>
+        <button onclick="closeBaseModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <form onsubmit="saveBase(event)" class="space-y-4 mt-4">
+        <input type="hidden" id="baseId">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tamanho da Base *</label>
+          <input type="text" id="baseName" required placeholder="Ex: Casal, Queen, SuperKing..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Dimensão (Opcional)</label>
+          <input type="text" id="baseDimension" placeholder="Ex: 1.88 x 1.38m" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Valor da Base (R$) *</label>
+          <input type="number" step="0.01" min="0" id="basePrice" required placeholder="Ex: 390.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeBaseModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">Salvar Base</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: CONFIRMAÇÃO DE EXCLUSÃO / RESTAURAÇÃO (SEM USAR confirm())    -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-navy-900">Confirmar Ação</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600">Tem certeza que deseja continuar?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancelar</button>
+        <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: DADOS INICIAIS, PERSISTÊNCIA LOCALSTORAGE E INTERATIVIDADE-->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'loja_colchoes_catalogo_v1';
+
+    // Dados Iniciais Exatos fornecidos pelo usuário
+    const DEFAULT_DATA = {
+      products: [
+        // FACHADA DA LOJA - COLCHÕES
+        {
+          id: 'p1',
+          name: 'Baby / UltraFlex',
+          location: 'Fachada',
+          category: 'Colchão',
+          size: 'Berço (1.30/0.60)',
+          tech: 'Espuma',
+          density: 'D20',
+          price: 390.00,
+          promoPrice: 329.00,
+          notes: 'Mais barato'
+        },
+        {
+          id: 'p2',
+          name: 'Sleep Lite',
+          location: 'Fachada',
+          category: 'Colchão',
+          size: 'Padrão',
+          tech: 'Espuma',
+          density: 'D20',
+          price: 490.00,
+          promoPrice: null,
+          notes: 'Meio termo'
+        },
+        {
+          id: 'p3',
+          name: 'Extra Resistente',
+          location: 'Fachada',
+          category: 'Colchão',
+          size: 'Padrão',
+          tech: 'Espuma',
+          density: 'D23',
+          price: 599.00,
+          promoPrice: 500.00,
+          notes: 'Espuma firme D23'
+        },
+        // FACHADA DA LOJA - CAMAS
+        {
+          id: 'p4',
+          name: 'Base Box',
+          location: 'Fachada',
+          category: 'Cama',
+          size: 'Padrão',
+          tech: 'N/A',
+          density: 'N/A',
+          price: 390.00,
+          promoPrice: null,
+          notes: 'Exposição fachada da loja'
+        },
+        {
+          id: 'p5',
+          name: 'Cama Box',
+          location: 'Fachada',
+          category: 'Cama',
+          size: 'Padrão',
+          tech: 'Espuma',
+          density: 'D20/D23',
+          price: 590.00,
+          promoPrice: null,
+          notes: 'Conjunto cama box fachada'
+        },
+        // FACHADA DA LOJA - COLCHONETES
+        {
+          id: 'p6',
+          name: 'Colchonete Azul (Em pé)',
+          location: 'Fachada',
+          category: 'Colchonete',
+          size: 'Colchonete',
+          tech: 'Espuma',
+          density: 'D20',
+          price: 349.00,
+          promoPrice: null,
+          notes: 'Exposição em pé'
+        },
+        {
+          id: 'p7',
+          name: 'Colchonete Azul (Deitado)',
+          location: 'Fachada',
+          category: 'Colchonete',
+          size: 'Colchonete',
+          tech: 'Espuma',
+          density: 'D20',
+          price: 149.00,
+          promoPrice: null,
+          notes: 'Exposição deitado'
+        },
+        {
+          id: 'p8',
+          name: 'Colchonete Preto (Deitado)',
+          location: 'Fachada',
+          category: 'Colchonete',
+          size: 'Colchonete',
+          tech: 'Espuma',
+          density: 'D20',
+          price: 109.00,
+          promoPrice: null,
+          notes: 'Exposição deitado'
+        },
+        {
+          id: 'p9',
+          name: 'Colchonete Preto (Em pé)',
+          location: 'Fachada',
+          category: 'Colchonete',
+          size: 'Colchonete',
+          tech: 'Espuma',
+          density: 'D20',
+          price: 199.00,
+          promoPrice: null,
+          notes: 'Exposição em pé'
+        },
+        {
+          id: 'p10',
+          name: 'Colchonete Branco (Em pé)',
+          location: 'Fachada',
+          category: 'Colchonete',
+          size: 'Colchonete',
+          tech: 'Espuma',
+          density: 'D20',
+          price: 199.00,
+          promoPrice: null,
+          notes: 'Exposição em pé'
+        },
+        // INTERIOR DA LOJA
+        {
+          id: 'p11',
+          name: 'Ortobom StarBlack',
+          location: 'Interior',
+          category: 'Colchão',
+          size: 'Super King (2.03/1.93)',
+          tech: 'Mola Ensacada',
+          density: 'D45 com D33',
+          price: 2989.00,
+          promoPrice: null,
+          notes: 'Mola Ensacada / D45 com Viscoelástica D33'
+        },
+        {
+          id: 'p12',
+          name: 'Pró Vida',
+          location: 'Interior',
+          category: 'Colchão',
+          size: 'Queen (1.98/1.58)',
+          tech: 'Mola Ensacada',
+          density: 'D26',
+          price: 2159.00,
+          promoPrice: null,
+          notes: 'Mola Ensacada / Espuma D26'
+        }
+      ],
+      sizes: [
+        { id: 's1', name: 'Berço', length: '1.30', width: '0.60' },
+        { id: 's2', name: 'Solteiro', length: '1.88', width: '0.88' },
+        { id: 's3', name: 'Solteirão', length: '1.98', width: '1.08' },
+        { id: 's4', name: 'Viúva', length: '1.88', width: '1.28' },
+        { id: 's5', name: 'Casal', length: '1.88', width: '1.38' },
+        { id: 's6', name: 'Queen', length: '1.98', width: '1.58' },
+        { id: 's7', name: 'Super King', length: '2.03', width: '1.93' }
+      ],
+      bases: [
+        { id: 'b1', name: 'Solteiro', dimension: '1.88 x 0.88m', price: 290.00 },
+        { id: 'b2', name: 'Solteirão', dimension: '1.98 x 1.08m', price: 350.00 },
+        { id: 'b3', name: 'Casal', dimension: '1.88 x 1.38m', price: 390.00 },
+        { id: 'b4', name: 'Queen', dimension: '1.98 x 1.58m', price: 590.00 },
+        { id: 'b5', name: 'SuperKing', dimension: '2.03 x 1.93m', price: 690.00 }
+      ]
+    };
+
+    // Estado da aplicação
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.sizes) && Array.isArray(parsed.bases)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    // Formatar moeda BRL
+    function formatBRL(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return 'R$ 0,00';
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // Toast notification
+    let toastTimeout;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMsg');
+
+      msg.textContent = message;
+      icon.className = `w-2.5 h-2.5 rounded-full ${type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'}`;
+
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 10);
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3000);
+    }
+
+    // Troca de Abas
+    function switchTab(tabName) {
+      ['catalogo', 'tamanhos', 'bases'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-500 text-navy-950';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-800';
+        }
+      });
+
+      if (tabName === 'bases') {
+        populateComboCalculator();
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO CATÁLOGO
+    // =========================================================================
+    function renderCatalog() {
+      const search = document.getElementById('filterSearch').value.toLowerCase().trim();
+      const locFilter = document.getElementById('filterLocation').value;
+      const catFilter = document.getElementById('filterCategory').value;
+      const techDensityFilter = document.getElementById('filterTechDensity').value;
+
+      // Atualizar contadores gerais
+      document.getElementById('statTotal').textContent = appState.products.length;
+      document.getElementById('statFachada').textContent = appState.products.filter(p => p.location === 'Fachada').length;
+      document.getElementById('statInterior').textContent = appState.products.filter(p => p.location === 'Interior').length;
+      document.getElementById('statMola').textContent = appState.products.filter(p => p.tech === 'Mola Ensacada').length;
+
+      const filtered = appState.products.filter(p => {
+        const matchSearch =
+          p.name.toLowerCase().includes(search) ||
+          (p.size && p.size.toLowerCase().includes(search)) ||
+          (p.notes && p.notes.toLowerCase().includes(search)) ||
+          (p.density && p.density.toLowerCase().includes(search));
+
+        const matchLoc = locFilter === 'ALL' || p.location === locFilter;
+        const matchCat = catFilter === 'ALL' || p.category === catFilter;
+
+        let matchTechDensity = true;
+        if (techDensityFilter !== 'ALL') {
+          if (techDensityFilter === 'Mola Ensacada' || techDensityFilter === 'Espuma') {
+            matchTechDensity = p.tech === techDensityFilter;
+          } else {
+            // Busca densidade (D20, D23, D26, D28, D33, D45)
+            matchTechDensity = p.density && p.density.toUpperCase().includes(techDensityFilter);
+          }
+        }
+
+        return matchSearch && matchLoc && matchCat && matchTechDensity;
+      });
+
+      document.getElementById('catalogCount').textContent = filtered.length;
+      const grid = document.getElementById('catalogGrid');
+      const empty = document.getElementById('catalogEmpty');
+
+      if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        // Badge de Localização
+        const locBadge = p.location === 'Interior'
+          ? `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">Interior da Loja</span>`
+          : `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">Fachada da Loja</span>`;
+
+        // Badge de Tecnologia
+        let techBadge = '';
+        if (p.tech === 'Mola Ensacada') {
+          techBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200">Mola Ensacada</span>`;
+        } else if (p.tech === 'Espuma') {
+          techBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">100% Espuma</span>`;
+        } else {
+          techBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Estrutura Box</span>`;
+        }
+
+        // Badge de Densidade
+        const densityBadge = (p.density && p.density !== 'N/A')
+          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-100 text-purple-900 border border-purple-200">Densidade: ${p.density}</span>`
+          : '';
+
+        // Exibição de Preço (Normal vs Promo)
+        let priceBlock = '';
+        if (p.promoPrice && parseFloat(p.promoPrice) > 0) {
+          priceBlock = `
+            <div>
+              <span class="block text-[11px] text-slate-400 line-through font-medium">De ${formatBRL(p.price)}</span>
+              <span class="text-xl font-extrabold text-emerald-700">${formatBRL(p.promoPrice)}</span>
+            </div>
+          `;
+        } else {
+          priceBlock = `
+            <div>
+              <span class="block text-[10px] uppercase font-bold text-slate-400">Valor</span>
+              <span class="text-xl font-extrabold text-navy-900">${formatBRL(p.price)}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-400 transition flex flex-col justify-between overflow-hidden">
+            <div class="p-5 space-y-3.5">
+              <!-- Topo: Localização e Categoria -->
+              <div class="flex items-center justify-between gap-2">
+                ${locBadge}
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">${p.category}</span>
+              </div>
+
+              <!-- Nome e Tamanho -->
+              <div>
+                <h3 class="text-lg font-extrabold text-navy-900 leading-snug">${p.name}</h3>
+                <p class="text-xs font-semibold text-slate-500 mt-0.5">Tamanho: <span class="text-slate-700">${p.size || 'Padrão'}</span></p>
+              </div>
+
+              <!-- Badges Tecnologia e Densidade -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                ${techBadge}
+                ${densityBadge}
+              </div>
+
+              <!-- Observação -->
+              ${p.notes ? `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-700">
+                  <strong class="text-slate-900">Obs:</strong> ${p.notes}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Rodapé: Preço e Ações -->
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+              ${priceBlock}
+              <div class="flex items-center gap-1.5">
+                <button onclick="openProductModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition" title="Editar produto">
+                  Editar
+                </button>
+                <button onclick="confirmDeleteProduct('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-300 hover:border-rose-300 text-xs font-bold transition" title="Excluir produto">
+                  ✕
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function clearCatalogFilters() {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterLocation').value = 'ALL';
+      document.getElementById('filterCategory').value = 'ALL';
+      document.getElementById('filterTechDensity').value = 'ALL';
+      renderCatalog();
+    }
+
+    // CRUD Produtos
+    function openProductModal(id = null) {
+      const modal = document.getElementById('productModal');
+      const title = document.getElementById('productModalTitle');
+
+      if (id) {
+        const prod = appState.products.find(p => p.id === id);
+        if (!prod) return;
+        title.textContent = 'Editar Produto';
+        document.getElementById('prodId').value = prod.id;
+        document.getElementById('prodName').value = prod.name;
+        document.getElementById('prodLocation').value = prod.location;
+        document.getElementById('prodCategory').value = prod.category;
+        document.getElementById('prodTech').value = prod.tech;
+        document.getElementById('prodDensity').value = prod.density;
+        document.getElementById('prodSize').value = prod.size || '';
+        document.getElementById('prodPrice').value = prod.price;
+        document.getElementById('prodPromoPrice').value = prod.promoPrice || '';
+        document.getElementById('prodNotes').value = prod.notes || '';
+      } else {
+        title.textContent = 'Adicionar Novo Produto';
+        document.getElementById('productForm').reset();
+        document.getElementById('prodId').value = '';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('prodId').value;
+      const promoVal = document.getElementById('prodPromoPrice').value;
+
+      const productData = {
+        id: id || 'p_' + Date.now(),
+        name: document.getElementById('prodName').value.trim(),
+        location: document.getElementById('prodLocation').value,
+        category: document.getElementById('prodCategory').value,
+        tech: document.getElementById('prodTech').value,
+        density: document.getElementById('prodDensity').value.trim() || 'N/A',
+        size: document.getElementById('prodSize').value.trim() || 'Padrão',
+        price: parseFloat(document.getElementById('prodPrice').value) || 0,
+        promoPrice: promoVal ? parseFloat(promoVal) : null,
+        notes: document.getElementById('prodNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = appState.products.findIndex(p => p.id === id);
+        if (idx !== -1) appState.products[idx] = productData;
+        showToast('Produto atualizado com sucesso!');
+      } else {
+        appState.products.unshift(productData);
+        showToast('Novo produto adicionado à loja!');
+      }
+
+      saveState();
+      renderCatalog();
+      populateComboCalculator();
+      closeProductModal();
+    }
+
+    function confirmDeleteProduct(id) {
+      const prod = appState.products.find(p => p.id === id);
+      if (!prod) return;
+      openConfirmModal(
+        'Excluir Produto',
+        `Deseja remover "${prod.name}" do catálogo da loja?`,
+        () => {
+          appState.products = appState.products.filter(p => p.id !== id);
+          saveState();
+          renderCatalog();
+          populateComboCalculator();
+          showToast('Produto removido.', 'error');
+        }
+      );
+    }
+
+    // =========================================================================
+    // TABELA DE TAMANHOS PADRÃO
+    // =========================================================================
+    function renderSizesTable() {
+      const tbody = document.getElementById('sizesTableBody');
+      tbody.innerHTML = appState.sizes.map(s => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3.5 px-5 font-extrabold text-navy-900">${s.name}</td>
+          <td class="py-3.5 px-5 font-medium text-slate-700">${s.length} m</td>
+          <td class="py-3.5 px-5 font-medium text-slate-700">${s.width} m</td>
+          <td class="py-3.5 px-5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">${s.length} / ${s.width}</span>
+          </td>
+          <td class="py-3.5 px-5 text-right space-x-1">
+            <button onclick="openSizeModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">Editar</button>
+            <button onclick="deleteSize('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-xs font-bold text-rose-600">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openSizeModal(id = null) {
+      const modal = document.getElementById('sizeModal');
+      if (id) {
+        const s = appState.sizes.find(x => x.id === id);
+        if (!s) return;
+        document.getElementById('sizeModalTitle').textContent = 'Editar Tamanho';
+        document.getElementById('sizeId').value = s.id;
+        document.getElementById('sizeName').value = s.name;
+        document.getElementById('sizeLength').value = s.length;
+        document.getElementById('sizeWidth').value = s.width;
+      } else {
+        document.getElementById('sizeModalTitle').textContent = 'Adicionar Novo Tamanho';
+        document.getElementById('sizeId').value = '';
+        document.getElementById('sizeName').value = '';
+        document.getElementById('sizeLength').value = '';
+        document.getElementById('sizeWidth').value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeSizeModal() {
+      document.getElementById('sizeModal').classList.add('hidden');
+    }
+
+    function saveSize(e) {
+      e.preventDefault();
+      const id = document.getElementById('sizeId').value;
+      const obj = {
+        id: id || 's_' + Date.now(),
+        name: document.getElementById('sizeName').value.trim(),
+        length: document.getElementById('sizeLength').value.trim(),
+        width: document.getElementById('sizeWidth').value.trim()
+      };
+
+      if (id) {
+        const idx = appState.sizes.findIndex(x => x.id === id);
+        if (idx !== -1) appState.sizes[idx] = obj;
+        showToast('Tamanho atualizado!');
+      } else {
+        appState.sizes.push(obj);
+        showToast('Novo tamanho adicionado!');
+      }
+
+      saveState();
+      renderSizesTable();
+      closeSizeModal();
+    }
+
+    function deleteSize(id) {
+      openConfirmModal('Excluir Tamanho', 'Deseja remover este tamanho da tabela?', () => {
+        appState.sizes = appState.sizes.filter(x => x.id !== id);
+        saveState();
+        renderSizesTable();
+        showToast('Tamanho removido.', 'error');
+      });
+    }
+
+    // =========================================================================
+    // TABELA DE VALORES DE BASES & CALCULADORA DE CONJUNTO
+    // =========================================================================
+    function renderBasesTable() {
+      const tbody = document.getElementById('basesTableBody');
+      tbody.innerHTML = appState.bases.map(b => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3.5 px-5 font-extrabold text-navy-900">${b.name}</td>
+          <td class="py-3.5 px-5 text-xs font-semibold text-slate-500">${b.dimension || '-'}</td>
+          <td class="py-3.5 px-5 font-extrabold text-emerald-700">${formatBRL(b.price)}</td>
+          <td class="py-3.5 px-5 text-right space-x-1">
+            <button onclick="openBaseModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">Editar</button>
+            <button onclick="deleteBase('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-xs font-bold text-rose-600">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openBaseModal(id = null) {
+      const modal = document.getElementById('baseModal');
+      if (id) {
+        const b = appState.bases.find(x => x.id === id);
+        if (!b) return;
+        document.getElementById('baseModalTitle').textContent = 'Editar Valor da Base';
+        document.getElementById('baseId').value = b.id;
+        document.getElementById('baseName').value = b.name;
+        document.getElementById('baseDimension').value = b.dimension || '';
+        document.getElementById('basePrice').value = b.price;
+      } else {
+        document.getElementById('baseModalTitle').textContent = 'Adicionar Valor de Base';
+        document.getElementById('baseId').value = '';
+        document.getElementById('baseName').value = '';
+        document.getElementById('baseDimension').value = '';
+        document.getElementById('basePrice').value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeBaseModal() {
+      document.getElementById('baseModal').classList.add('hidden');
+    }
+
+    function saveBase(e) {
+      e.preventDefault();
+      const id = document.getElementById('baseId').value;
+      const obj = {
+        id: id || 'b_' + Date.now(),
+        name: document.getElementById('baseName').value.trim(),
+        dimension: document.getElementById('baseDimension').value.trim(),
+        price: parseFloat(document.getElementById('basePrice').value) || 0
+      };
+
+      if (id) {
+        const idx = appState.bases.findIndex(x => x.id === id);
+        if (idx !== -1) appState.bases[idx] = obj;
+        showToast('Valor da base atualizado!');
+      } else {
+        appState.bases.push(obj);
+        showToast('Nova base adicionada!');
+      }
+
+      saveState();
+      renderBasesTable();
+      populateComboCalculator();
+      closeBaseModal();
+    }
+
+    function deleteBase(id) {
+      openConfirmModal('Excluir Base', 'Deseja remover este valor de base da tabela?', () => {
+        appState.bases = appState.bases.filter(x => x.id !== id);
+        saveState();
+        renderBasesTable();
+        populateComboCalculator();
+        showToast('Base removida.', 'error');
+      });
+    }
+
+    // Calculadora de Conjunto (Colchão + Base Box)
+    function populateComboCalculator() {
+      const selMattress = document.getElementById('calcSelectMattress');
+      const selBase = document.getElementById('calcSelectBase');
+
+      const colchaoItems = appState.products.filter(p => p.category === 'Colchão' || p.category === 'Cama');
+
+      selMattress.innerHTML = colchaoItems.map(p => {
+        const displayPrice = p.promoPrice ? `${formatBRL(p.promoPrice)} (Promo)` : formatBRL(p.price);
+        return `<option value="${p.id}">${p.name} [${p.location}] — ${displayPrice}</option>`;
+      }).join('');
+
+      selBase.innerHTML = `<option value="NONE">Sem Base Box (R$ 0,00)</option>` + appState.bases.map(b => {
+        return `<option value="${b.id}">Base ${b.name} — ${formatBRL(b.price)}</option>`;
+      }).join('');
+
+      updateComboTotal();
+    }
+
+    function updateComboTotal() {
+      const mId = document.getElementById('calcSelectMattress').value;
+      const bId = document.getElementById('calcSelectBase').value;
+      const usePromo = document.getElementById('calcUsePromo').checked;
+
+      const mattress = appState.products.find(p => p.id === mId);
+      const base = appState.bases.find(b => b.id === bId);
+
+      let mPrice = 0;
+      if (mattress) {
+        mPrice = (usePromo && mattress.promoPrice) ? parseFloat(mattress.promoPrice) : parseFloat(mattress.price);
+      }
+
+      const bPrice = base ? parseFloat(base.price) : 0;
+      const total = mPrice + bPrice;
+
+      document.getElementById('comboMattressPrice').textContent = formatBRL(mPrice);
+      document.getElementById('comboBasePrice').textContent = formatBRL(bPrice);
+      document.getElementById('comboTotalPrice').textContent = formatBRL(total);
+    }
+
+    // =========================================================================
+    // BACKUP JSON (EXPORTAR / IMPORTAR) E RESTAURAR PADRÃO
+    // =========================================================================
+    function exportJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `backup_loja_colchoes_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON baixado com sucesso!');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.sizes) && Array.isArray(parsed.bases)) {
+            appState = parsed;
+            saveState();
+            renderAll();
+            showToast('Backup JSON importado com sucesso!');
+          } else {
+            showToast('Arquivo JSON inválido ou incompatível.', 'error');
+          }
+        } catch (err) {
+          showToast('Erro ao ler o arquivo JSON.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetConfirm() {
+      openConfirmModal(
+        'Restaurar Dados Originais',
+        'Isso irá apagar as alterações feitas e restaurar os 12 produtos originais da Fachada/Interior, Tamanhos e Bases. Deseja continuar?',
+        () => {
+          appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveState();
+          renderAll();
+          showToast('Catálogo restaurado para o padrão original!');
+        }
+      );
+    }
+
+    // Modal de Confirmação Genérico
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmActionBtn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    // Inicialização Geral
+    function renderAll() {
+      renderCatalog();
+      renderSizesTable();
+      renderBasesTable();
+      populateComboCalculator();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
